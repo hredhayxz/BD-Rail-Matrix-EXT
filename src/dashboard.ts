@@ -44,7 +44,11 @@ export interface DashboardDependencies {
   loadLiveRoute?: (
     trainNumber: string,
     dateOfJourney: string,
-  ) => Promise<{ stations: string[]; days: string[] } | null>;
+  ) => Promise<{
+    stations: string[];
+    days: string[];
+    stationTimes?: Record<string, { arrivalTime?: string; departureTime?: string }>;
+  } | null>;
   trains?: readonly TrainDefinition[];
 }
 
@@ -80,7 +84,11 @@ function createDefaultDependencies(): Required<DashboardDependencies> {
     async loadLiveRoute(
       trainNumber: string,
       dateOfJourney: string,
-    ): Promise<{ stations: string[]; days: string[] } | null> {
+    ): Promise<{
+      stations: string[];
+      days: string[];
+      stationTimes?: Record<string, { arrivalTime?: string; departureTime?: string }>;
+    } | null> {
       return await fetchLiveTrainRoute(trainNumber, dateOfJourney);
     },
     trains: getAllTrains(),
@@ -507,6 +515,8 @@ export async function mountDashboard(
     toSelect.value = stillValid ? prevTo : (stations[stations.length - 1] ?? '');
   };
 
+  let liveStationTimes: Record<string, { arrivalTime?: string; departureTime?: string }> = {};
+
   const rebuildMatrix = () => {
     currentResults = new Map();
     detectedClasses = new Set();
@@ -517,6 +527,7 @@ export async function mountDashboard(
       container: matrixCard,
       stations: activeStations,
       seatClass: selectedClass,
+      stationTimes: liveStationTimes,
       onCellSelect: ({ origin, destination }) => {
         renderSplitTicketModal({
           host: modalHost,
@@ -616,6 +627,7 @@ export async function mountDashboard(
     }
 
     liveRunningDays = live.days;
+    liveStationTimes = live.stationTimes ?? {};
     datePicker.setRunningDays(liveRunningDays);
     selectedTrain = {
       ...selectedTrain,
