@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "BD Rail Matrix",
+  "short_name": "BD Rail Matrix",
+  "version": "1.0.0",
+  "description": "Read-only local seat availability matrix viewer for Bangladesh Railway using your own active session—zero backend, zero tracking.",
+  "author": "hredhayxz",
+  "homepage_url": "https://github.com/hredhayxz/BD-Rail-Matrix-EXT",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["https://eticket.railway.gov.bd/*", "https://railspaapi.shohoz.com/*"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "BD Rail Matrix",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://eticket.railway.gov.bd/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
