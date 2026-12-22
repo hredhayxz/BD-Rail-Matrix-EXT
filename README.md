@@ -8,6 +8,12 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Material Design 3 Matrix Dashboard (`dashboard.html` + `src/dashboard.ts`)
+
+- **Live Header & Quick Filter**: Real-time session connection pill (`Connected to eticket.railway.gov.bd` / `Disconnected - Log in on Official Site`), instant train/station filter input, persistent Light/Dark theme toggle, and one-click `Open Official Site` launcher.
+- **Interactive Route Controls**: Searchable intercity train selector, journey date picker (defaulting to tomorrow), segmented class pills (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) with zero-network `O(1)` matrix re-projection, `Scan Matrix` / `Cancel` button, `Export CSV`, `Copy Matrix`, and live progress bar (`Scanning X/Y routes complete • X%`).
+- **Graceful `401`/`403` Mid-Scan Recovery**: Automatically pauses active scans when a railway token expires mid-scan, surfaces an inline re-authentication banner, and resumes with a one-click `Retry` button.
+
 ## RFC-4180 CSV & Clipboard Matrix Export
 
 `src/utils/csvExport.ts` provides one-click local matrix exporting:
