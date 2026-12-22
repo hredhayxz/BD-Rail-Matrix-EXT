@@ -8,6 +8,14 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Matrix Engine & Split-Ticket Solver
+
+`src/utils/matrixEngine.ts` powers the core route computation and multi-schema parsing pipeline:
+
+- **Forward-Only Station Pair Generator**: Produces strictly ordered `(originIndex < destinationIndex)` route pairs (`N × (N − 1) / 2`) while eliminating empty, duplicate, self, and reverse pairs.
+- **Multi-Schema Shohoz Response Parser**: Supports both nested `seat_types[]` (`online + offline` seat counts + `fare + vat_amount`) and flat `seat_class` trip responses with exact word-boundary train-number matching and non-negative clamping.
+- **2-Leg Split-Ticket Helper**: Automatically identifies intermediate `Origin → Via → Destination` combinations when direct seats are sold out, ranking options by highest bottleneck seat count and lowest combined fare.
+
 ## Popup Launcher & Background Session Coordinator
 
 - **Quick-Launch Popup (`popup.html` + `src/popup.ts`)**: Displays live session connection status (`Connected to eticket.railway.gov.bd` vs `Disconnected - Log in on Official Site`), actionable troubleshooting hints, a persistent Light/Dark theme switch, a direct button to open `eticket.railway.gov.bd`, and a one-click launcher for the full-page Matrix Dashboard.
