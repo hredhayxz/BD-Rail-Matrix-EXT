@@ -92,4 +92,24 @@ describe('Manifest V3 Configuration & Icon Assets', () => {
       'Manifest CSP must enforce strict local-only script-src without unsafe directives.',
     );
   });
+
+  it('accepts valid Firefox MV3 manifest using background.scripts and gecko settings', () => {
+    const base = loadProductionManifest();
+    const firefoxManifest: ExtensionManifestShape = {
+      ...base,
+      background: {
+        scripts: ['background.js'],
+        type: 'module',
+      },
+      browser_specific_settings: {
+        gecko: {
+          id: 'bd-rail-matrix@hredhayxz.github.io',
+          strict_min_version: '109.0',
+        },
+      },
+    };
+    const result = validateManifestSecurity(firefoxManifest);
+    expect(result.errors).toEqual([]);
+    expect(result.valid).toBe(true);
+  });
 });

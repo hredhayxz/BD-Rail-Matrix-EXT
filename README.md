@@ -90,9 +90,9 @@ flowchart LR
 
 ---
 
-## 4. Installation (Chrome / Edge / Brave)
+## 4. Installation (Chrome / Edge / Brave / Firefox)
 
-### Option A — From GitHub Releases (Recommended)
+### Option A — Chrome / Edge / Brave (From GitHub Releases)
 
 1. Download the latest `bd-rail-matrix-v1.0.0.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
 2. Extract the `.zip` archive to a folder on your computer.
@@ -100,7 +100,14 @@ flowchart LR
 4. Click **Load unpacked** and select the extracted folder.
 5. Sign in to your account on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/), click the **BD Rail Matrix** toolbar icon, and click **Open Matrix Dashboard**.
 
-### Option B — Build Locally from Source
+### Option B — Firefox (From GitHub Releases)
+
+1. Download `bd-rail-matrix-firefox-v1.0.0.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and select `bd-rail-matrix-firefox-v1.0.0.zip` (or the `manifest.json` inside `dist-firefox/`).
+4. Sign in to [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/) and open **BD Rail Matrix** from the toolbar.
+
+### Option C — Build Locally from Source
 
 ```bash
 git clone https://github.com/hredhayxz/BD-Rail-Matrix-EXT.git
@@ -109,7 +116,10 @@ npm ci
 npm run verify
 ```
 
-Then load the generated `dist/` folder via **Load unpacked** in `chrome://extensions` or `edge://extensions`.
+Then load:
+
+- **Chrome / Edge / Brave**: `dist/` via **Load unpacked**.
+- **Firefox**: `dist-firefox/manifest.json` via `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…**.
 
 ---
 

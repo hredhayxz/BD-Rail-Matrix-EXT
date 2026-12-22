@@ -28,34 +28,40 @@ jobs:
       - name: Run full verification suite and production build
         run: npm run verify
 
-      - name: Read extension version and package clean MV3 zip
+      - name: Read extension version and package Chrome/Edge & Firefox MV3 zips
         id: pkg
         run: |
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('public/manifest.json', 'utf8')).version")
-          ZIP_NAME="bd-rail-matrix-v${VERSION}.zip"
-          (cd dist && zip -r -9 "../${ZIP_NAME}" .)
+          CHROME_ZIP="bd-rail-matrix-v${VERSION}.zip"
+          FIREFOX_ZIP="bd-rail-matrix-firefox-v${VERSION}.zip"
+          (cd dist && zip -r -9 "../${CHROME_ZIP}" .)
+          (cd dist-firefox && zip -r -9 "../${FIREFOX_ZIP}" .)
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
-          ls -lh "${ZIP_NAME}"
+          echo "chrome_zip=${CHROME_ZIP}" >> "$GITHUB_OUTPUT"
+          echo "firefox_zip=${FIREFOX_ZIP}" >> "$GITHUB_OUTPUT"
+          ls -lh "${CHROME_ZIP}" "${FIREFOX_ZIP}"
 
-      - name: Upload packaged extension workflow artifact
+      - name: Upload packaged extension workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: bd-rail-matrix-v${{ steps.pkg.outputs.version }}
-          path: ${{ steps.pkg.outputs.zip_name }}
+          path: |
+            ${{ steps.pkg.outputs.chrome_zip }}
+            ${{ steps.pkg.outputs.firefox_zip }}
           if-no-files-found: error
 
-      - name: Publish or update GitHub Release asset
+      - name: Publish or update GitHub Release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.pkg.outputs.version }}
-          ZIP_NAME: ${{ steps.pkg.outputs.zip_name }}
+          CHROME_ZIP: ${{ steps.pkg.outputs.chrome_zip }}
+          FIREFOX_ZIP: ${{ steps.pkg.outputs.firefox_zip }}
         run: |
           TAG="v${VERSION}"
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${ZIP_NAME}" --clobber
+            gh release upload "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" --clobber
           else
-            gh release create "${TAG}" "${ZIP_NAME}" \
+            gh release create "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" \
               --target "${GITHUB_SHA}" \
               --title "BD Rail Matrix v${VERSION}" \
               --generate-notes

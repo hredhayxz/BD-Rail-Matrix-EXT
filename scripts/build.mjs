@@ -1,5 +1,5 @@
 import { resolve, dirname } from 'node:path';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -62,6 +62,33 @@ async function runBuild() {
       },
     },
   });
+
+  // Pass 3: Generate Firefox MV3 output (dist-firefox/) using background.scripts + gecko ID
+  const chromeDistDir = resolve(rootDir, 'dist');
+  const firefoxDistDir = resolve(rootDir, 'dist-firefox');
+  rmSync(firefoxDistDir, { recursive: true, force: true });
+  cpSync(chromeDistDir, firefoxDistDir, { recursive: true });
+
+  const chromeManifest = JSON.parse(readFileSync(resolve(chromeDistDir, 'manifest.json'), 'utf-8'));
+  const { minimum_chrome_version: _chromeMin, ...sharedManifest } = chromeManifest;
+  const firefoxManifest = {
+    ...sharedManifest,
+    background: {
+      scripts: ['background.js'],
+      type: 'module',
+    },
+    browser_specific_settings: {
+      gecko: {
+        id: 'bd-rail-matrix@hredhayxz.github.io',
+        strict_min_version: '109.0',
+      },
+    },
+  };
+  writeFileSync(
+    resolve(firefoxDistDir, 'manifest.json'),
+    `${JSON.stringify(firefoxManifest, null, 2)}\n`,
+    'utf-8',
+  );
 
   // Print transparent JS bundle size report
   const jsFiles = [];
