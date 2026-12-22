@@ -1,4 +1,4 @@
-# BD Rail Matrix (`solveran-rail-matrix`)
+# BD Rail Matrix (`BD-Rail-Matrix-EXT`)
 
 [![CI](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml)
 [![Release](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/release.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases)
@@ -140,6 +140,10 @@ npm run build          # Dual-pass Manifest V3 production bundle + size report
 ## Legal Disclaimer
 
 **BD Rail Matrix** is an independent, unofficial, open-source informational utility created for educational and route-planning convenience. It is **not** affiliated with, endorsed by, sponsored by, or connected to **Bangladesh Railway** or **Shohoz-Synesis-Vincen JV**. Always purchase official railway tickets directly on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/).
+
+## Developer
+
+**Md Alhaz Mondal Hredhay** — [GitHub (@hredhayxz)](https://github.com/hredhayxz) • [LinkedIn](https://www.linkedin.com/in/hredhayxz/)
 
 ## License
 

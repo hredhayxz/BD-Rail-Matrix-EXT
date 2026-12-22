@@ -381,37 +381,41 @@ export async function mountDashboard(
     'footer',
     'py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400',
   );
-  const officialLink = createEl(
-    doc,
-    'a',
-    'font-semibold text-emerald-600 dark:text-emerald-400 hover:underline',
-    'eticket.railway.gov.bd',
-  );
-  officialLink.href = OFFICIAL_PORTAL_CONFIG.homeUrl;
-  officialLink.target = '_blank';
-  officialLink.rel = 'noopener noreferrer';
+  const createFooterLink = (label: string, href: string) => {
+    const link = createEl(
+      doc,
+      'a',
+      'font-semibold text-emerald-600 dark:text-emerald-400 hover:underline',
+      label,
+    );
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  };
 
-  const repoLink = createEl(
-    doc,
-    'a',
-    'font-semibold text-emerald-600 dark:text-emerald-400 hover:underline',
-    OFFICIAL_PORTAL_CONFIG.repoSlug,
-  );
-  repoLink.href = OFFICIAL_PORTAL_CONFIG.repoUrl;
-  repoLink.target = '_blank';
-  repoLink.rel = 'noopener noreferrer';
-
-  footer.append(
+  const disclaimerLine = createEl(doc, 'p');
+  disclaimerLine.append(
     createEl(
       doc,
       'span',
       undefined,
       'Disclaimer: This is an unofficial, open-source informational tool. Not affiliated with Bangladesh Railway or Shohoz. Purchase official tickets at ',
     ),
-    officialLink,
-    createEl(doc, 'span', undefined, '. | GitHub: '),
-    repoLink,
+    createFooterLink('eticket.railway.gov.bd', OFFICIAL_PORTAL_CONFIG.homeUrl),
+    createEl(doc, 'span', undefined, '. | Repo: '),
+    createFooterLink(OFFICIAL_PORTAL_CONFIG.repoSlug, OFFICIAL_PORTAL_CONFIG.repoUrl),
   );
+
+  const developerLine = createEl(doc, 'p', 'mt-1');
+  developerLine.append(
+    createEl(doc, 'span', undefined, `Developed by ${OFFICIAL_PORTAL_CONFIG.developerName} • `),
+    createFooterLink('GitHub', OFFICIAL_PORTAL_CONFIG.developerGithubUrl),
+    createEl(doc, 'span', undefined, ' • '),
+    createFooterLink('LinkedIn', OFFICIAL_PORTAL_CONFIG.developerLinkedinUrl),
+  );
+
+  footer.append(disclaimerLine, developerLine);
 
   shell.append(topNav, main, footer, modalHost);
   root.appendChild(shell);

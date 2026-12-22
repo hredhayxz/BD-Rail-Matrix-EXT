@@ -5,8 +5,11 @@ export const OFFICIAL_PORTAL_CONFIG = Object.freeze({
   homeUrl: 'https://eticket.railway.gov.bd/',
   bookingSearchUrl: 'https://eticket.railway.gov.bd/booking/train/search',
   hostMatchPattern: 'https://eticket.railway.gov.bd/*',
-  repoSlug: 'solveran-rail-matrix',
+  repoSlug: 'BD-Rail-Matrix-EXT',
   repoUrl: 'https://github.com/hredhayxz/BD-Rail-Matrix-EXT',
+  developerName: 'Md Alhaz Mondal Hredhay',
+  developerGithubUrl: 'https://github.com/hredhayxz',
+  developerLinkedinUrl: 'https://www.linkedin.com/in/hredhayxz/',
 });
 
 export const API_HEADER_KEYS = Object.freeze({
