@@ -195,12 +195,34 @@ export async function renderPopup(
 
   actionsWrap.append(openDashboardBtn, openOfficialBtn);
 
-  // Unofficial Read-Only Disclaimer Footer
+  // Unofficial Read-Only Disclaimer & Developer Footer
   const footer = doc.createElement('footer');
   footer.className =
-    'border-t border-slate-200 dark:border-slate-800 pt-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400';
-  footer.textContent =
+    'border-t border-slate-200 dark:border-slate-800 pt-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400 flex flex-col gap-1';
+
+  const disclaimer = doc.createElement('p');
+  disclaimer.textContent =
     'Unofficial read-only tool. Zero backend, zero data collection. Buy tickets on eticket.railway.gov.bd.';
+
+  const makeLink = (label: string, href: string) => {
+    const link = doc.createElement('a');
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'font-semibold text-emerald-600 dark:text-emerald-400 hover:underline';
+    link.textContent = label;
+    return link;
+  };
+
+  const devLine = doc.createElement('p');
+  devLine.append(
+    doc.createTextNode(`Dev: ${OFFICIAL_PORTAL_CONFIG.developerName} • `),
+    makeLink('GitHub', OFFICIAL_PORTAL_CONFIG.developerGithubUrl),
+    doc.createTextNode(' • '),
+    makeLink('LinkedIn', OFFICIAL_PORTAL_CONFIG.developerLinkedinUrl),
+  );
+
+  footer.append(disclaimer, devLine);
 
   container.append(header, statusCard, actionsWrap, footer);
   root.appendChild(container);
