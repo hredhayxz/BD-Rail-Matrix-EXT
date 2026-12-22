@@ -126,7 +126,9 @@ Then load:
 
 ## 5. How to Use (English & বাংলা)
 
-![BD Rail Matrix Install and Usage Flow](./docs/how-to-use.svg)
+![BD Rail Matrix Install Walkthrough](./docs/how-to-install.svg)
+
+![BD Rail Matrix Usage Preview](./docs/how-to-use.svg)
 
 See the complete icon-free bilingual guide in **[HOW_TO_USE.md](./HOW_TO_USE.md)**.
 
