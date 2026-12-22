@@ -3,10 +3,11 @@
 [![CI](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml)
 [![Release](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/release.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](./LICENSE)
-[![Manifest V3](https://img.shields.io/badge/Chrome%20%2F%20Edge-Manifest%20V3-059669.svg)](./public/manifest.json)
+[![Manifest V3](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox-Manifest%20V3-059669.svg)](./public/manifest.json)
+[![Trains](https://img.shields.io/badge/Official%20Trains-164-10B981.svg)](./TRAIN_LIST.md)
 [![How to Use](https://img.shields.io/badge/Docs-How%20to%20Use-10B981.svg)](./HOW_TO_USE.md)
 
-Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension (Chrome & Microsoft Edge) for inspecting live Bangladesh Railway intercity `Origin × Destination` seat availability matrices locally using your own active browser session.
+Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension for **Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi, Arc (Chromium)** and **Mozilla Firefox** for inspecting live Bangladesh Railway `Origin × Destination` seat availability matrices locally using your own active browser session.
 
 ---
 
@@ -21,9 +22,10 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 
 ## 2. Key Engineering Highlights
 
-- **Ultra-Small Footprint (~17.5 KB Gzipped Core JS)**: Instant popup and full-page dashboard startup without React, Preact, or virtual-DOM runtime overhead.
-- **Fully Dynamic Live Routes, Classes & Schedule Sync**:
-  - Fetches ordered station stops and running weekdays dynamically from the public `POST /v1.0/web/train-routes` endpoint (no hardcoded station names or off-days; offline fallback via `src/data/trains.json`).
+- **Ultra-Small Footprint (~19 KB Gzipped Core JS)**: Instant popup and full-page dashboard startup without React, Preact, or virtual-DOM runtime overhead.
+- **Complete Official Catalog (All 164 Trains Included)**:
+  - Ships with all **164** official Bangladesh Railway trains listed on `eticket.railway.gov.bd/train-information` — see **[TRAIN_LIST.md](./TRAIN_LIST.md)** for the full table.
+  - Fetches ordered station stops and running weekdays dynamically from the public `POST /v1.0/web/train-routes` endpoint (offline fallback via `src/data/trains.json`, gzipped to just `7.04 KB`).
   - Displays a live 7-day **Schedule strip** marking `OFF` days clearly, shows an inline **`OFF` tag** next to the date picker when an off-day is blocked, auto-advances to the next running date on load, and prevents wasted API scans on off-days.
   - Supports **From / To sub-route slicing** so users can scan only the exact corridor they care about (reducing API calls drastically).
   - Supports all **10 official seat classes** (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `F_SEAT`, `F_CHAIR`, `AC_B`, `AC_S`, `AC_CHAIR`, `SHOVAN`, `SHULOV`) and dynamically hides classes absent on the selected train.
@@ -93,12 +95,12 @@ flowchart LR
 
 ## 4. Installation (Chrome / Edge / Brave / Firefox)
 
-### Option A — Chrome / Edge / Brave (From GitHub Releases)
+### Option A — Chrome / Edge / Brave / Opera / Vivaldi / Arc (Chromium)
 
-1. Download the latest `bd-rail-matrix-chrome-v0.0.1.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
-2. Extract the `.zip` archive to a folder on your computer.
-3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and enable **Developer mode**.
-4. Click **Load unpacked** and select the extracted folder.
+1. Download the latest `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
+2. Extract the `.zip` archive (it extracts cleanly into a single `bd-rail-matrix-chrome-edge-brave-v0.0.1/` folder on Windows WinRAR/7-Zip, macOS, and Linux).
+3. Open `chrome://extensions`, `edge://extensions`, or `brave://extensions` and enable **Developer mode**.
+4. Click **Load unpacked** and select the extracted `bd-rail-matrix-chrome-edge-brave-v0.0.1/` folder.
 5. Sign in to your account on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/), click the **BD Rail Matrix** toolbar icon, and click **Open Matrix Dashboard**.
 
 ### Option B — Firefox (From GitHub Releases)
