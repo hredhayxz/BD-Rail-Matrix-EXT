@@ -1,0 +1,293 @@
+[
+  {
+    "id": "sundarban-726",
+    "number": "726",
+    "name": "Sundarban Express",
+    "origin": "Dhaka",
+    "destination": "Khulna",
+    "offDay": "Wednesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Bhanga",
+      "Faridpur",
+      "Rajbari",
+      "Kushtia_Court",
+      "Poradaha",
+      "Chuadanga",
+      "Darshana_Halt",
+      "Jashore",
+      "Khulna"
+    ]
+  },
+  {
+    "id": "sundarban-725",
+    "number": "725",
+    "name": "Sundarban Express",
+    "origin": "Khulna",
+    "destination": "Dhaka",
+    "offDay": "Tuesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Khulna",
+      "Jashore",
+      "Darshana_Halt",
+      "Chuadanga",
+      "Poradaha",
+      "Kushtia_Court",
+      "Rajbari",
+      "Faridpur",
+      "Bhanga",
+      "Dhaka"
+    ]
+  },
+  {
+    "id": "chitra-764",
+    "number": "764",
+    "name": "Chitra Express",
+    "origin": "Dhaka",
+    "destination": "Khulna",
+    "offDay": "Sunday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "Joydebpur",
+      "Tangail",
+      "BBSetu_E",
+      "Ullapara",
+      "Chatmohar",
+      "Ishwardi",
+      "Poradaha",
+      "Chuadanga",
+      "Darshana_Halt",
+      "Jashore",
+      "Khulna"
+    ]
+  },
+  {
+    "id": "chitra-763",
+    "number": "763",
+    "name": "Chitra Express",
+    "origin": "Khulna",
+    "destination": "Dhaka",
+    "offDay": "Sunday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Khulna",
+      "Jashore",
+      "Darshana_Halt",
+      "Chuadanga",
+      "Poradaha",
+      "Ishwardi",
+      "Chatmohar",
+      "Ullapara",
+      "BBSetu_E",
+      "Tangail",
+      "Joydebpur",
+      "Dhaka"
+    ]
+  },
+  {
+    "id": "silkcity-753",
+    "number": "753",
+    "name": "Silkcity Express",
+    "origin": "Dhaka",
+    "destination": "Rajshahi",
+    "offDay": "Sunday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "Joydebpur",
+      "Tangail",
+      "BBSetu_E",
+      "Ullapara",
+      "Chatmohar",
+      "Ishwardi_Bypass",
+      "Abdulpur",
+      "Rajshahi"
+    ]
+  },
+  {
+    "id": "silkcity-754",
+    "number": "754",
+    "name": "Silkcity Express",
+    "origin": "Rajshahi",
+    "destination": "Dhaka",
+    "offDay": "Sunday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_B", "AC_S"],
+    "stations": [
+      "Rajshahi",
+      "Abdulpur",
+      "Ishwardi_Bypass",
+      "Chatmohar",
+      "Ullapara",
+      "BBSetu_E",
+      "Tangail",
+      "Joydebpur",
+      "Dhaka"
+    ]
+  },
+  {
+    "id": "padma-759",
+    "number": "759",
+    "name": "Padma Express",
+    "origin": "Dhaka",
+    "destination": "Rajshahi",
+    "offDay": "Tuesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "Joydebpur",
+      "Tangail",
+      "BBSetu_E",
+      "Ullapara",
+      "Chatmohar",
+      "Ishwardi_Bypass",
+      "Abdulpur",
+      "Rajshahi"
+    ]
+  },
+  {
+    "id": "padma-760",
+    "number": "760",
+    "name": "Padma Express",
+    "origin": "Rajshahi",
+    "destination": "Dhaka",
+    "offDay": "Tuesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Rajshahi",
+      "Abdulpur",
+      "Ishwardi_Bypass",
+      "Chatmohar",
+      "Ullapara",
+      "BBSetu_E",
+      "Tangail",
+      "Joydebpur",
+      "Dhaka"
+    ]
+  },
+  {
+    "id": "subarna-701",
+    "number": "701",
+    "name": "Subarna Express",
+    "origin": "Chattogram",
+    "destination": "Dhaka",
+    "offDay": "Monday",
+    "classes": ["S_CHAIR", "SNIGDHA"],
+    "stations": ["Chattogram", "Biman_Bandar", "Dhaka"]
+  },
+  {
+    "id": "subarna-702",
+    "number": "702",
+    "name": "Subarna Express",
+    "origin": "Dhaka",
+    "destination": "Chattogram",
+    "offDay": "Monday",
+    "classes": ["S_CHAIR", "SNIGDHA"],
+    "stations": ["Dhaka", "Biman_Bandar", "Chattogram"]
+  },
+  {
+    "id": "sonar-bangla-787",
+    "number": "787",
+    "name": "Sonar Bangla Express",
+    "origin": "Chattogram",
+    "destination": "Dhaka",
+    "offDay": "Tuesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_S"],
+    "stations": ["Chattogram", "Dhaka"]
+  },
+  {
+    "id": "sonar-bangla-788",
+    "number": "788",
+    "name": "Sonar Bangla Express",
+    "origin": "Dhaka",
+    "destination": "Chattogram",
+    "offDay": "Wednesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_S"],
+    "stations": ["Dhaka", "Biman_Bandar", "Chattogram"]
+  },
+  {
+    "id": "mahanagar-provati-704",
+    "number": "704",
+    "name": "Mahanagar Provati",
+    "origin": "Dhaka",
+    "destination": "Chattogram",
+    "offDay": "None",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "Bhairab_Bazar",
+      "Brahmanbaria",
+      "Akhaura",
+      "Cumilla",
+      "Laksam",
+      "Feni",
+      "Chattogram"
+    ]
+  },
+  {
+    "id": "parabat-709",
+    "number": "709",
+    "name": "Parabat Express",
+    "origin": "Dhaka",
+    "destination": "Sylhet",
+    "offDay": "Tuesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "Bhairab_Bazar",
+      "Brahmanbaria",
+      "Shaistaganj",
+      "Srimangal",
+      "Kulaura",
+      "Sylhet"
+    ]
+  },
+  {
+    "id": "rangpur-771",
+    "number": "771",
+    "name": "Rangpur Express",
+    "origin": "Dhaka",
+    "destination": "Rangpur",
+    "offDay": "Monday",
+    "classes": ["S_CHAIR", "SNIGDHA", "F_BERTH", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Biman_Bandar",
+      "BBSetu_E",
+      "Chatmohar",
+      "Natore",
+      "Santahar",
+      "Bogura",
+      "Gaibandha",
+      "Rangpur"
+    ]
+  },
+  {
+    "id": "benapole-796",
+    "number": "796",
+    "name": "Benapole Express",
+    "origin": "Dhaka",
+    "destination": "Benapole",
+    "offDay": "Wednesday",
+    "classes": ["S_CHAIR", "SNIGDHA", "AC_B", "AC_S"],
+    "stations": [
+      "Dhaka",
+      "Bhanga",
+      "Faridpur",
+      "Rajbari",
+      "Kushtia_Court",
+      "Poradaha",
+      "Chuadanga",
+      "Darshana_Halt",
+      "Jashore",
+      "Benapole"
+    ]
+  }
+]

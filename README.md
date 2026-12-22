@@ -8,6 +8,15 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Bundled Intercity Train Catalog
+
+`src/data/trains.json` bundles ordered route stoppages and supported seat classes (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) for major Bangladesh Railway intercity trains, isolated into a separate static data chunk during build:
+
+- **Dhaka ↔ Khulna / Benapole**: Sundarban Express (`725`/`726`), Chitra Express (`763`/`764`), Benapole Express (`796`)
+- **Dhaka ↔ Rajshahi**: Silkcity Express (`753`/`754`), Padma Express (`759`/`760`)
+- **Dhaka ↔ Chattogram**: Subarna Express (`701`/`702`), Sonar Bangla Express (`787`/`788`), Mahanagar Provati (`704`)
+- **Dhaka ↔ Sylhet & Rangpur**: Parabat Express (`709`), Rangpur Express (`771`)
+
 ## Manifest V3 Permissions & Security Scope
 
 BD Rail Matrix requests the minimum Chrome/Edge permissions required to function locally:
