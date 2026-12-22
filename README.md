@@ -8,6 +8,11 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Popup Launcher & Background Session Coordinator
+
+- **Quick-Launch Popup (`popup.html` + `src/popup.ts`)**: Displays live session connection status (`Connected to eticket.railway.gov.bd` vs `Disconnected - Log in on Official Site`), actionable troubleshooting hints, a persistent Light/Dark theme switch, a direct button to open `eticket.railway.gov.bd`, and a one-click launcher for the full-page Matrix Dashboard.
+- **MV3 Service Worker (`src/background.ts`)**: Coordinates `GET_RAIL_SESSION` across open official railway tabs (with automatic `chrome.scripting.executeScript` fallback for pre-existing tabs), focuses or opens `dashboard.html`, and enforces origin-whitelisted navigation.
+
 ## On-Demand Local Session Reader
 
 `src/content.ts` and `src/utils/sessionValidator.ts` inspect `localStorage` on `https://eticket.railway.gov.bd` **only** when explicitly queried via `GET_RAIL_SESSION`:
