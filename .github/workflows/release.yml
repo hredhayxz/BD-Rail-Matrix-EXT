@@ -1,0 +1,62 @@
+name: Release Extension
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify, Package & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run full verification suite and production build
+        run: npm run verify
+
+      - name: Read extension version and package clean MV3 zip
+        id: pkg
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('public/manifest.json', 'utf8')).version")
+          ZIP_NAME="bd-rail-matrix-v${VERSION}.zip"
+          (cd dist && zip -r -9 "../${ZIP_NAME}" .)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh "${ZIP_NAME}"
+
+      - name: Upload packaged extension workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bd-rail-matrix-v${{ steps.pkg.outputs.version }}
+          path: ${{ steps.pkg.outputs.zip_name }}
+          if-no-files-found: error
+
+      - name: Publish or update GitHub Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          ZIP_NAME: ${{ steps.pkg.outputs.zip_name }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ZIP_NAME}" --clobber
+          else
+            gh release create "${TAG}" "${ZIP_NAME}" \
+              --target "${GITHUB_SHA}" \
+              --title "BD Rail Matrix v${VERSION}" \
+              --generate-notes
+          fi

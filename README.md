@@ -1,115 +1,129 @@
-# BD Rail Matrix
+# BD Rail Matrix (`solveran-rail-matrix`)
 
-Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension (Chrome & Edge) for exploring live Bangladesh Railway intercity seat availability matrices locally using your own active session.
+[![CI](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/ci.yml)
+[![Release](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/actions/workflows/release.yml/badge.svg)](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](./LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Chrome%20%2F%20Edge-Manifest%20V3-059669.svg)](./public/manifest.json)
 
-## Privacy & Safety Pledge
+Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension (Chrome & Microsoft Edge) for inspecting live Bangladesh Railway intercity `Origin × Destination` seat availability matrices locally using your own active browser session.
 
-- **100% Client-Side & Zero Backend**: No external servers, databases, analytics, or remote token storage. Everything executes strictly inside your local browser memory.
-- **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
-- **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
+---
 
-## Material Design 3 Matrix Dashboard (`dashboard.html` + `src/dashboard.ts`)
+## 1. Privacy, Security & Legal Safety Guarantees
 
-- **Live Header & Quick Filter**: Real-time session connection pill (`Connected to eticket.railway.gov.bd` / `Disconnected - Log in on Official Site`), instant train/station filter input, persistent Light/Dark theme toggle, and one-click `Open Official Site` launcher.
-- **Interactive Route Controls**: Searchable intercity train selector, journey date picker (defaulting to tomorrow), segmented class pills (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) with zero-network `O(1)` matrix re-projection, `Scan Matrix` / `Cancel` button, `Export CSV`, `Copy Matrix`, and live progress bar (`Scanning X/Y routes complete • X%`).
-- **Graceful `401`/`403` Mid-Scan Recovery**: Automatically pauses active scans when a railway token expires mid-scan, surfaces an inline re-authentication banner, and resumes with a one-click `Retry` button.
+- **100% Client-Side & Zero Backend**: No remote servers, no proxy APIs, no databases, no analytics, and zero telemetry. Every computation runs exclusively inside your local browser memory.
+- **Zero Credential Collection**: Never prompts for, reads, or stores passwords, phone numbers, NIDs, or payment details. Active session headers (`token`, `x-device-key`, `x-device-id`) are read strictly on demand from `https://eticket.railway.gov.bd` and sent solely to the official `https://railspaapi.shohoz.com` endpoint.
+- **Read-Only & Informational**: Contains **no** auto-booking, ticket-holding, seat-locking, or checkout automation. Always purchase tickets directly on the official Bangladesh Railway portal: **[https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/)**.
+- **Zero Runtime Supply-Chain Surface**: Built with **0 runtime npm dependencies** (pure Vanilla TypeScript + Tailwind CSS static utilities), strict Manifest V3 CSP (`script-src 'self'; object-src 'self'`), pure DOM text rendering (`textContent`), and OWASP CSV formula-injection neutralization.
 
-## RFC-4180 CSV & Clipboard Matrix Export
+---
 
-`src/utils/csvExport.ts` provides one-click local matrix exporting:
+## 2. Key Engineering Highlights
 
-- **Excel-Ready UTF-8 CSV Export**: Prepends a UTF-8 BOM on download so Bangladeshi Taka (`৳`) fare symbols render cleanly in Excel, LibreOffice, and Numbers.
-- **Clipboard TSV Copy**: Formats tab-separated tables ready to paste directly into Google Sheets, Notion, or chat apps.
-- **Spreadsheet Formula-Injection Defense**: Neutralizes fields beginning with `=`, `+`, `-`, `@`, `\t`, or `\r` per OWASP CSV security guidelines.
+- **Ultra-Small Footprint (~16.2 KB Gzipped Core JS)**: Instant popup and full-page dashboard startup without React, Preact, or virtual-DOM runtime overhead.
+- **Dual-Sticky Material Design 3 Matrix Grid**:
+  - Sticky left `Origin` station column + sticky top `Destination` header row + dual-sticky corner cell.
+  - Built once via `DocumentFragment` and updated incrementally in `O(1)` per route cell via `data-pair` attributes without full-table re-renders.
+  - Clean Light & Dark MD3 themes (`#10B981` emerald primary, `#0B0F19` deep dark surface) persisted locally.
+- **Smart Multi-Class 60s Cache & Polite Rate-Limited Queue**:
+  - Caps concurrency at `3` requests per batch with a `350 ms` inter-batch delay.
+  - Caches multi-class `seat_types` responses in memory for `60 s`, allowing instant `O(1)` toggling across `S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, and `AC_S` with zero redundant network traffic.
+  - Exponential backoff (`maxRetries: 2`) on HTTP `429`/`5xx` and transient timeouts, plus instant `AbortController` cancellation.
+- **Graceful Mid-Scan `401`/`403` Recovery**: Automatically pauses remaining batches if a railway session expires mid-scan and displays an inline re-login banner with a one-click `Retry` action.
+- **2-Leg Split-Ticket Solver**: Clicking any route cell opens a lightweight split-ticket panel showing direct availability alongside ranked `Origin → Via → Destination` combinations on the same train, with direct official booking links.
+- **Excel-Ready CSV & Clipboard TSV Export**: Exports UTF-8 BOM CSV files (preserving `৳` Taka symbols in Excel) and tab-separated clipboard tables with OWASP formula-injection protection.
 
-## Dual-Sticky Matrix Grid & Split-Ticket Helper Panel
+---
 
-- **Dual-Sticky Table (`src/ui/renderMatrix.ts`)**: Renders `Origin × Destination` grids via `DocumentFragment` with both a sticky left `Origin` column and a sticky top `Destination` header row. Incremental batch updates target individual `<td data-pair="...">` elements in `O(1)` via an in-memory `Map` without re-rendering the table.
-- **MD3 Heat-Map Color Coding**: Soft emerald (`10+` available seats), amber (`1–9` low seats), coral/rose (`0` sold out), and neutral gray (`—` diagonal / reverse / N/A), paired with an inline color legend.
-- **Interactive Split-Ticket Drawer (`src/ui/splitTicketModal.ts`)**: Clicking or pressing `Enter` on any route cell displays direct segment status alongside ranked 2-leg split-ticket alternatives and direct official booking links to `eticket.railway.gov.bd`.
+## 3. Architecture
 
-## Batched API Queue, Smart Multi-Class Cache & Resilience
+```mermaid
+flowchart LR
+    subgraph Official["eticket.railway.gov.bd Tab"]
+        LS[("localStorage")] -->|"On-demand GET_RAIL_SESSION"| CS["content.js (IIFE)"]
+    end
 
-`src/utils/apiQueue.ts` implements a polite, fault-tolerant request scheduler (`MatrixApiQueue`):
+    subgraph Extension["BD Rail Matrix (Manifest V3)"]
+        POP["popup.ts"] --> BG["background.ts (Service Worker)"]
+        DASH["dashboard.ts"] --> BG
+        BG --> CS
+        DASH --> ENG["matrixEngine.ts + csvExport.ts"]
+        DASH --> Q["MatrixApiQueue (3 req / 350ms + 60s Cache)"]
+        Q -->|"O(1) data-pair update"| UI["renderMatrix.ts + splitTicketModal.ts"]
+    end
 
-- **Controlled Concurrency**: Executes at most `3` requests concurrently with a `350 ms` pause between batches.
-- **60-Second Multi-Class In-Memory Cache**: Reuses parsed `seat_types` responses across seat-class filter toggles (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) within `60 s` with zero redundant network requests.
-- **Exponential Backoff & Timeout Protection**: Retries transient `429` (honoring `Retry-After`) and `5xx` or network timeouts up to `2` times while avoiding useless retries on deterministic `4xx` or malformed JSON responses.
-- **Mid-Scan `401`/`403` Halt & Instant `AbortController` Cancellation**: Immediately stops remaining batches if a session expires mid-scan or when the user clicks `Cancel`.
+    Q -->|"Read-only GET search-trips-v2"| API["railspaapi.shohoz.com"]
+```
 
-## Matrix Engine & Split-Ticket Solver
+### Project Structure
 
-`src/utils/matrixEngine.ts` powers the core route computation and multi-schema parsing pipeline:
+```text
+├── .github/workflows/
+│   ├── ci.yml                     # PR & push quality gate (tsc, eslint, prettier, vitest coverage, build)
+│   └── release.yml                # Automated bd-rail-matrix-v<version>.zip packaging & GitHub Release
+├── public/
+│   ├── icons/                     # 16x16, 48x48, 128x128 PNGs + vector icon.svg
+│   └── manifest.json              # Strict Manifest V3 configuration
+├── scripts/
+│   ├── build.mjs                  # Dual-pass Vite MV3 builder + JS bundle reporter
+│   └── generate-icons.mjs         # Deterministic anti-aliased PNG icon generator
+├── src/
+│   ├── config/apiConfig.ts        # Isolated endpoints, headers, rate limits, date & URL builders
+│   ├── data/trains.json           # Ordered intercity train stoppages & seat classes
+│   ├── styles/main.css            # Tailwind CSS v4 MD3 Light/Dark component styles
+│   ├── types/rail.ts              # Shared strict TypeScript domain models
+│   ├── ui/                        # Pure DOM DocumentFragment matrix & split-ticket modal renderers
+│   ├── utils/                     # Matrix engine, batched API queue, session validator, CSV exporter
+│   ├── background.ts              # MV3 service worker session & tab coordinator
+│   ├── content.ts                 # On-demand eticket.railway.gov.bd session reader
+│   ├── dashboard.ts               # Full-page MD3 Matrix Dashboard controller
+│   └── popup.ts                   # Quick-launch extension popup controller
+└── tests/                         # Exhaustive Vitest + happy-dom unit & combination integration suite
+```
 
-- **Forward-Only Station Pair Generator**: Produces strictly ordered `(originIndex < destinationIndex)` route pairs (`N × (N − 1) / 2`) while eliminating empty, duplicate, self, and reverse pairs.
-- **Multi-Schema Shohoz Response Parser**: Supports both nested `seat_types[]` (`online + offline` seat counts + `fare + vat_amount`) and flat `seat_class` trip responses with exact word-boundary train-number matching and non-negative numeric clamping.
-- **2-Leg Split-Ticket Helper**: Automatically identifies intermediate `Origin → Via → Destination` combinations when direct seats are sold out, ranking options by highest bottleneck seat count and lowest combined fare.
+---
 
-## Popup Launcher & Background Session Coordinator
+## 4. Installation (Chrome / Edge / Brave)
 
-- **Quick-Launch Popup (`popup.html` + `src/popup.ts`)**: Displays live session connection status (`Connected to eticket.railway.gov.bd` vs `Disconnected - Log in on Official Site`), actionable troubleshooting hints, a persistent Light/Dark theme switch, a direct button to open `eticket.railway.gov.bd`, and a one-click launcher for the full-page Matrix Dashboard.
-- **MV3 Service Worker (`src/background.ts`)**: Coordinates `GET_RAIL_SESSION` across open official railway tabs (with automatic `chrome.scripting.executeScript` fallback for pre-existing tabs), focuses or opens `dashboard.html`, and enforces origin-whitelisted navigation.
+### Option A — From GitHub Releases (Recommended)
 
-## On-Demand Local Session Reader
+1. Download the latest `bd-rail-matrix-v1.0.0.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
+2. Extract the `.zip` archive to a folder on your computer.
+3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and enable **Developer mode**.
+4. Click **Load unpacked** and select the extracted folder.
+5. Sign in to your account on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/), click the **BD Rail Matrix** toolbar icon, and click **Open Matrix Dashboard**.
 
-`src/content.ts` and `src/utils/sessionValidator.ts` inspect `localStorage` on `https://eticket.railway.gov.bd` **only** when explicitly queried via `GET_RAIL_SESSION`:
-
-- Enforces strict origin validation (`https://eticket.railway.gov.bd`).
-- Extracts `token`, `x-device-key` (`ssdk`), and `x-device-id` (`uuid`) without persisting them to disk or external servers.
-- Verifies JWT `exp` claims locally to detect expired sessions upfront and rejects any malformed or control-character values.
-
-## Bundled Intercity Train Catalog
-
-`src/data/trains.json` bundles ordered route stoppages and supported seat classes (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) for major Bangladesh Railway intercity trains, isolated into a separate static data chunk during build:
-
-- **Dhaka ↔ Khulna / Benapole**: Sundarban Express (`725`/`726`), Chitra Express (`763`/`764`), Benapole Express (`796`)
-- **Dhaka ↔ Rajshahi**: Silkcity Express (`753`/`754`), Padma Express (`759`/`760`)
-- **Dhaka ↔ Chattogram**: Subarna Express (`701`/`702`), Sonar Bangla Express (`787`/`788`), Mahanagar Provati (`704`)
-- **Dhaka ↔ Sylhet & Rangpur**: Parabat Express (`709`), Rangpur Express (`771`)
-
-## Manifest V3 Permissions & Security Scope
-
-BD Rail Matrix requests the minimum Chrome/Edge permissions required to function locally:
-
-| Permission / Host                  | Purpose                                                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `storage`                          | Persists local UI preferences (such as Light/Dark theme selection).                                                   |
-| `activeTab` & `scripting`          | Reads your active `eticket.railway.gov.bd` session headers on demand when opening or refreshing the Matrix Dashboard. |
-| `https://eticket.railway.gov.bd/*` | Detects whether you are signed in on the official railway portal.                                                     |
-| `https://railspaapi.shohoz.com/*`  | Executes read-only route seat-availability queries directly from your browser.                                        |
-
-Content Security Policy (`script-src 'self'; object-src 'self'`) prevents remote code execution and unauthorized external network script loading.
-
-## Isolated API & Rate-Limit Configuration
-
-All endpoint URLs, header names (`Authorization`, `x-device-key`, `x-device-id`), and polite rate-limiting defaults are strictly isolated in `src/config/apiConfig.ts`:
-
-- **Concurrency Limit**: Max `3` requests per batch
-- **Inter-Batch Delay**: `350 ms` between batches
-- **In-Memory Cache TTL**: `60 s` per `(origin, destination, date)` tuple
-- **Retry Policy**: Up to `2` exponential-backoff retries on transient `429`/`5xx` responses
-
-## Tech Stack & Tooling
-
-- **Language**: TypeScript (strict mode)
-- **Bundler**: Vite dual-pass Manifest V3 builder (ES modules for UI/Service Worker + isolated IIFE for Content Script)
-- **Styling**: Tailwind CSS (Material Design 3 Light & Dark themes)
-- **Quality & Testing**: Vitest + `happy-dom` + V8 coverage thresholds, ESLint, Prettier, and GitHub Actions CI
-
-## Local Development
+### Option B — Build Locally from Source
 
 ```bash
-# Install dependencies
+git clone https://github.com/hredhayxz/BD-Rail-Matrix-EXT.git
+cd BD-Rail-Matrix-EXT
 npm ci
-
-# Run type-check, lint, format check, unit/DOM coverage suite, and production build
 npm run verify
 ```
 
+Then load the generated `dist/` folder via **Load unpacked** in `chrome://extensions` or `edge://extensions`.
+
+---
+
+## 5. Quality Verification & CI/CD
+
+Every Pull Request enforces zero-error execution across static analysis, coverage thresholds, and production bundling:
+
+```bash
+npm run typecheck      # Strict TypeScript compiler check (tsc --noEmit)
+npm run lint           # ESLint flat-config static analysis
+npm run format:check   # Prettier code style verification
+npm run test:coverage  # Vitest + happy-dom unit/DOM suite with V8 coverage thresholds
+npm run build          # Dual-pass Manifest V3 production bundle + size report
+```
+
+---
+
 ## Legal Disclaimer
 
-This is an unofficial, open-source informational tool and is **not** affiliated with, endorsed by, or connected to Bangladesh Railway or Shohoz. Always purchase official tickets directly at [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/).
+**BD Rail Matrix** is an independent, unofficial, open-source informational utility created for educational and route-planning convenience. It is **not** affiliated with, endorsed by, sponsored by, or connected to **Bangladesh Railway** or **Shohoz-Synesis-Vincen JV**. Always purchase official railway tickets directly on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/).
 
 ## License
 
-MIT © [Md Alhaz Mondal Hredhay (hredhayxz)](https://github.com/hredhayxz)
+MIT © [Md Alhaz Mondal Hredhay (`hredhayxz`)](https://github.com/hredhayxz)
