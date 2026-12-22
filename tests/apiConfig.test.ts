@@ -22,6 +22,11 @@ describe('API Configuration, URL Builders & Date Validation', () => {
     expect(API_QUEUE_CONFIG.maxRetries).toBe(3);
     expect(API_QUEUE_CONFIG.lowSeatThreshold).toBe(10);
     expect(OFFICIAL_PORTAL_CONFIG.homeUrl).toBe('https://eticket.railway.gov.bd/');
+    expect(OFFICIAL_PORTAL_CONFIG.repoSlug).toBe('BD-Rail-Matrix-EXT');
+    expect(OFFICIAL_PORTAL_CONFIG.developerGithubUrl).toBe('https://github.com/hredhayxz');
+    expect(OFFICIAL_PORTAL_CONFIG.developerLinkedinUrl).toBe(
+      'https://www.linkedin.com/in/hredhayxz/',
+    );
   });
 
   it('validates seat classes accurately for valid and invalid values', () => {
