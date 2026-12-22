@@ -35,7 +35,8 @@ describe('Release Pipeline & Version Synchronization Integrity', () => {
     expect(ciYaml).toContain('npm run build');
 
     expect(releaseYaml).toContain('npm run verify');
-    expect(releaseYaml).toContain('bd-rail-matrix-v${VERSION}.zip');
+    expect(releaseYaml).toContain('bd-rail-matrix-chrome-v${VERSION}.zip');
+    expect(releaseYaml).toContain('bd-rail-matrix-firefox-v${VERSION}.zip');
     expect(releaseYaml).toContain('gh release create');
   });
 });

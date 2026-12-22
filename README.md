@@ -94,7 +94,7 @@ flowchart LR
 
 ### Option A — Chrome / Edge / Brave (From GitHub Releases)
 
-1. Download the latest `bd-rail-matrix-v0.0.1.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
+1. Download the latest `bd-rail-matrix-chrome-v0.0.1.zip` from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
 2. Extract the `.zip` archive to a folder on your computer.
 3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and enable **Developer mode**.
 4. Click **Load unpacked** and select the extracted folder.
@@ -120,6 +120,46 @@ Then load:
 
 - **Chrome / Edge / Brave**: `dist/` via **Load unpacked**.
 - **Firefox**: `dist-firefox/manifest.json` via `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…**.
+
+---
+
+## 5. How to Use (English & বাংলা)
+
+```mermaid
+flowchart LR
+    A["🔐 1. Sign in on eticket.railway.gov.bd"] --> B["🧩 2. Open BD Rail Matrix"]
+    B --> C["🚆 3. Pick Train, From / To & Date"]
+    C --> D["⚡ 4. Click Scan Matrix"]
+    D --> E["🟩🟨🟥 5. View Seats, Split-Ticket & CSV"]
+```
+
+### English Guide
+
+1. **🔐 Sign In First**: Open [eticket.railway.gov.bd](https://eticket.railway.gov.bd/) and log into your account (keep the tab open).
+2. **🧩 Launch Dashboard**: Click the **BD Rail Matrix** icon in your toolbar → confirm **● Connected** → click **Open Matrix Dashboard**.
+3. **🚆 Choose Route & Date**:
+   - Select your train (routes & running days sync live from the API).
+   - Pick **From** and **To** stations to scan only the sub-route you need (saves API calls!).
+   - Choose a date inside the **10-day advance booking window** (`OFF` days are visually marked and disabled).
+4. **⚡ Scan Matrix**: Click **Scan Matrix** (requests are paced safely to avoid HTTP `429`). Toggle any available seat class pill instantly with zero extra API calls.
+5. **🟩🟨🟥 Explore & Export**:
+   - **Green**: 10+ seats • **Amber**: 1–9 seats • **Red**: 0 seats (Sold Out)
+   - Click any cell for **2-leg Split-Ticket** suggestions & direct official booking links.
+   - Use **Export CSV** or **Copy Matrix** anytime.
+
+### বাংলা নির্দেশিকা (How to Use)
+
+1. **🔐 আগে লগইন করুন**: [eticket.railway.gov.bd](https://eticket.railway.gov.bd/) ওপেন করে আপনার অ্যাকাউন্টে লগইন করুন (ট্যাবটি খোলা রাখুন)।
+2. **🧩 ড্যাশবোর্ড খুলুন**: ব্রাউজার টুলবার থেকে **BD Rail Matrix** আইকনে ক্লিক করে **`● Connected`** দেখে **Open Matrix Dashboard** চাপুন।
+3. **🚆 ট্রেন, স্টেশন ও তারিখ বেছে নিন**:
+   - আপনার ট্রেন সিলেক্ট করুন (রুট ও অফ-ডে API থেকে লাইভ চলে আসে)।
+   - শুধু প্রয়োজনীয় **From** ও **To** স্টেশন সিলেক্ট করলে API কল অনেক কমে যাবে।
+   - আজ থেকে সর্বোচ্চ **১০ দিনের** মধ্যে রানিং তারিখ বেছে নিন (`OFF` দিনগুলো ক্যালেন্ডারেই লাল ও **disabled** থাকে)।
+4. **⚡ স্ক্যান করুন**: **Scan Matrix** বাটনে ক্লিক করুন (রেট-লিমিট এড়াতে রিকোয়েস্ট ধীরে ও নিরাপদে যায়)। স্ক্যান শেষে ক্লাস পিল বদলালে নতুন কোনো API কল ছাড়াই সাথে সাথে দেখাবে।
+5. **🟩🟨🟥 সিট দেখুন ও এক্সপোর্ট করুন**:
+   - **সবুজ**: ১০+ সিট • **হলুদ**: ১–৯ সিট • **লাল**: ০ সিট (Sold Out)
+   - যেকোনো সেলে ক্লিক করে **Split-Ticket** বিকল্প ও অফিসিয়াল বুকিং লিংক দেখুন।
+   - প্রয়োজনে **Export CSV** বা **Copy Matrix** ব্যবহার করুন।
 
 ---
 

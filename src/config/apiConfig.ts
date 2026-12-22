@@ -57,6 +57,7 @@ export const API_QUEUE_CONFIG = Object.freeze({
   initialRetryDelayMs: 2_500,
   maxRetryDelayMs: 10_000,
   lowSeatThreshold: 10,
+  maxAdvanceDays: 10,
 });
 
 const MONTH_ABBREVIATIONS = [
