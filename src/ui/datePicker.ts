@@ -1,4 +1,4 @@
-import { formatDisplayDate } from '../config/apiConfig';
+import { API_QUEUE_CONFIG, formatDisplayDate } from '../config/apiConfig';
 import { createEl } from './dom';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -155,10 +155,21 @@ export function createDatePicker(options: DatePickerOptions): DatePickerControll
       grid.appendChild(createEl(doc, 'span'));
     }
 
+    const today = new Date();
+    const minIso = toIso(today.getFullYear(), today.getMonth(), today.getDate());
+    const maxDate = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + API_QUEUE_CONFIG.maxAdvanceDays,
+    );
+    const maxIso = toIso(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
+
     for (let d = 1; d <= daysInMonth; d += 1) {
       const iso = toIso(viewYear, viewMonth, d);
       const weekdayShort = WEEKDAYS[new Date(Date.UTC(viewYear, viewMonth, d)).getUTCDay()]!;
       const runs = isRunningDay(weekdayShort);
+      const inBookingWindow = iso >= minIso && iso <= maxIso;
+      const selectable = runs && inBookingWindow;
       const isSelected = iso === currentValue;
 
       const dayBtn = createEl(
@@ -166,18 +177,22 @@ export function createDatePicker(options: DatePickerOptions): DatePickerControll
         'button',
         !runs
           ? 'rounded-lg bg-rose-500/10 py-1.5 text-[11px] font-medium text-rose-500/70 line-through cursor-not-allowed'
-          : isSelected
-            ? 'rounded-lg bg-emerald-500 py-1.5 text-[11px] font-bold text-white shadow-2xs cursor-pointer'
-            : 'rounded-lg py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer',
+          : !inBookingWindow
+            ? 'rounded-lg py-1.5 text-[11px] font-medium text-slate-300 dark:text-slate-600 cursor-not-allowed'
+            : isSelected
+              ? 'rounded-lg bg-emerald-500 py-1.5 text-[11px] font-bold text-white shadow-2xs cursor-pointer'
+              : 'rounded-lg py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer',
         String(d),
       );
       dayBtn.type = 'button';
       dayBtn.dataset.date = iso;
 
-      if (!runs) {
+      if (!selectable) {
         dayBtn.disabled = true;
-        dayBtn.title = `OFF day (${weekdayShort})`;
-        dayBtn.setAttribute('aria-label', `${iso} OFF day`);
+        dayBtn.title = !runs
+          ? `OFF day (${weekdayShort})`
+          : `Outside ${API_QUEUE_CONFIG.maxAdvanceDays}-day booking window`;
+        dayBtn.setAttribute('aria-label', `${iso} ${!runs ? 'OFF day' : 'unavailable'}`);
       } else {
         dayBtn.addEventListener('click', () => {
           currentValue = iso;
