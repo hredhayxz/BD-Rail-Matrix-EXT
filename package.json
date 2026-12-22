@@ -1,0 +1,43 @@
+{
+  "name": "bd-rail-matrix",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight, zero-framework Manifest V3 browser extension for viewing live Bangladesh Railway seat availability matrices locally.",
+  "private": false,
+  "type": "module",
+  "author": "hredhayxz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hredhayxz/BD-Rail-Matrix-EXT.git"
+  },
+  "homepage": "https://github.com/hredhayxz/BD-Rail-Matrix-EXT#readme",
+  "bugs": {
+    "url": "https://github.com/hredhayxz/BD-Rail-Matrix-EXT/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
