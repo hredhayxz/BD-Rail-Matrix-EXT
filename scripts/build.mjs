@@ -1,5 +1,6 @@
 import { resolve, dirname } from 'node:path';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -70,9 +71,11 @@ async function runBuild() {
       if (statSync(full).isDirectory()) {
         walk(full);
       } else if (entry.endsWith('.js')) {
+        const rawBuf = readFileSync(full);
         jsFiles.push({
           file: full.replace(`${resolve(rootDir, 'dist')}/`, ''),
-          bytes: statSync(full).size,
+          bytes: rawBuf.length,
+          gzipBytes: gzipSync(rawBuf).length,
         });
       }
     }
@@ -80,17 +83,23 @@ async function runBuild() {
   walk(resolve(rootDir, 'dist'));
 
   let coreJsBytes = 0;
+  let coreJsGzipBytes = 0;
   for (const item of jsFiles) {
     if (!item.file.includes('trains-data')) {
       coreJsBytes += item.bytes;
+      coreJsGzipBytes += item.gzipBytes;
     }
   }
 
   console.log('\n=== BD Rail Matrix Bundle Report ===');
   for (const item of jsFiles) {
-    console.log(`  ${item.file.padEnd(28)} ${(item.bytes / 1024).toFixed(2)} KB`);
+    console.log(
+      `  ${item.file.padEnd(26)} ${(item.bytes / 1024).toFixed(2).padStart(6)} KB  (gzip: ${(item.gzipBytes / 1024).toFixed(2)} KB)`,
+    );
   }
-  console.log(`  Core JS Total (excl. data): ${(coreJsBytes / 1024).toFixed(2)} KB\n`);
+  console.log(
+    `  Core JS Total (excl. data): ${(coreJsBytes / 1024).toFixed(2)} KB  (gzip: ${(coreJsGzipBytes / 1024).toFixed(2)} KB)\n`,
+  );
 }
 
 runBuild().catch((err) => {

@@ -6,6 +6,7 @@ import {
   normalizeOrderedStations,
 } from '../utils/matrixEngine';
 import { formatStationLabel } from '../utils/trainCatalog';
+import { createEl } from './dom';
 
 export interface MatrixCellClickPayload {
   pairKey: string;
@@ -28,61 +29,42 @@ export interface MatrixTableController {
   applyResultsMap(results: ReadonlyMap<string, RouteCellResult>, seatClass: SeatClass): void;
 }
 
-const BASE_FORWARD_CELL_CLASS =
-  'border-b border-r border-slate-200/80 dark:border-slate-800 px-3 py-2.5 text-center text-xs font-semibold whitespace-nowrap transition-colors select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500';
-
-const TIER_CLASSES: Record<AvailabilityTier, string> = {
-  available:
-    'bg-emerald-500/12 hover:bg-emerald-500/22 text-emerald-800 dark:bg-emerald-500/18 dark:hover:bg-emerald-500/28 dark:text-emerald-300',
-  low: 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 dark:text-amber-300',
-  sold_out:
-    'bg-rose-500/12 hover:bg-rose-500/22 text-rose-700 dark:bg-rose-500/18 dark:hover:bg-rose-500/28 dark:text-rose-300',
-  loading: 'bg-slate-50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 animate-pulse',
-  error: 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400',
-  na: 'bg-white hover:bg-slate-50 text-slate-400 dark:bg-[#111827] dark:hover:bg-slate-800/60 dark:text-slate-500',
-};
-
 function applyCellPresentation(
   cell: HTMLTableCellElement,
   tier: AvailabilityTier,
   text: string,
   tooltip: string,
 ): void {
-  cell.className = `${BASE_FORWARD_CELL_CLASS} ${TIER_CLASSES[tier]}`;
+  cell.className = `rm-cell rm-tier-${tier}`;
   cell.dataset.tier = tier;
   cell.textContent = text;
   cell.title = tooltip;
 }
 
 export function createLegendBar(doc: Document): HTMLElement {
-  const wrap = doc.createElement('div');
-  wrap.className =
-    'mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400';
+  const wrap = createEl(
+    doc,
+    'div',
+    'mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400',
+  );
   wrap.setAttribute('aria-label', 'Seat availability legend');
+  wrap.appendChild(
+    createEl(doc, 'span', 'font-medium text-slate-500 dark:text-slate-400', 'Legend:'),
+  );
 
-  const label = doc.createElement('span');
-  label.className = 'font-medium text-slate-500 dark:text-slate-400';
-  label.textContent = 'Legend:';
-  wrap.appendChild(label);
-
-  const items: Array<{ swatchClass: string; text: string }> = [
-    { swatchClass: 'bg-emerald-500', text: 'Available (10+ seats)' },
-    { swatchClass: 'bg-amber-400', text: 'Low Seats (<10)' },
-    { swatchClass: 'bg-rose-500', text: 'Sold Out (0)' },
-    { swatchClass: 'bg-slate-300 dark:bg-slate-600', text: 'N/A' },
+  const items: Array<[string, string]> = [
+    ['bg-emerald-500', 'Available (10+ seats)'],
+    ['bg-amber-400', 'Low Seats (<10)'],
+    ['bg-rose-500', 'Sold Out (0)'],
+    ['bg-slate-300 dark:bg-slate-600', 'N/A'],
   ];
 
-  for (const item of items) {
-    const entry = doc.createElement('span');
-    entry.className = 'inline-flex items-center gap-1.5';
-
-    const dot = doc.createElement('span');
-    dot.className = `inline-block h-3.5 w-3.5 rounded-sm ${item.swatchClass}`;
-
-    const caption = doc.createElement('span');
-    caption.textContent = item.text;
-
-    entry.append(dot, caption);
+  for (const [swatch, text] of items) {
+    const entry = createEl(doc, 'span', 'inline-flex items-center gap-1.5');
+    entry.append(
+      createEl(doc, 'span', `inline-block h-3.5 w-3.5 rounded-sm ${swatch}`),
+      createEl(doc, 'span', undefined, text),
+    );
     wrap.appendChild(entry);
   }
 
@@ -98,12 +80,14 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   container.textContent = '';
 
   if (stations.length < 2) {
-    const emptyMsg = doc.createElement('div');
-    emptyMsg.className =
-      'rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400';
-    emptyMsg.textContent =
-      'Select an intercity train with at least two stations to view its route matrix.';
-    container.appendChild(emptyMsg);
+    container.appendChild(
+      createEl(
+        doc,
+        'div',
+        'rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400',
+        'Select an intercity train with at least two stations to view its route matrix.',
+      ),
+    );
 
     return {
       pairCount: 0,
@@ -115,64 +99,50 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   }
 
   const fragment = doc.createDocumentFragment();
+  const scrollViewport = createEl(
+    doc,
+    'div',
+    'overflow-auto max-h-[68vh] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]',
+  );
 
-  const scrollViewport = doc.createElement('div');
-  scrollViewport.className =
-    'overflow-auto max-h-[68vh] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]';
-
-  const table = doc.createElement('table');
-  table.className = 'w-full border-separate border-spacing-0 text-xs';
+  const table = createEl(doc, 'table', 'w-full border-separate border-spacing-0 text-xs');
   table.setAttribute('role', 'grid');
 
-  // Sticky Destination Top Header Row
-  const thead = doc.createElement('thead');
-  const headRow = doc.createElement('tr');
+  const thead = createEl(doc, 'thead');
+  const headRow = createEl(doc, 'tr');
 
-  const cornerTh = doc.createElement('th');
+  const cornerTh = createEl(doc, 'th', 'sticky top-0 left-0 rm-th-corner', 'From \\ To');
   cornerTh.scope = 'col';
-  cornerTh.className =
-    'sticky top-0 left-0 z-30 border-b border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#161F30] px-3.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
-  cornerTh.textContent = 'From \\ To';
   headRow.appendChild(cornerTh);
 
   for (const dest of stations) {
-    const th = doc.createElement('th');
+    const th = createEl(doc, 'th', 'sticky top-0 rm-th-top', formatStationLabel(dest));
     th.scope = 'col';
-    th.className =
-      'sticky top-0 z-20 border-b border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161F30] px-3.5 py-2.5 text-center font-semibold whitespace-nowrap text-slate-800 dark:text-slate-100';
-    th.textContent = formatStationLabel(dest);
     headRow.appendChild(th);
   }
   thead.appendChild(headRow);
 
-  // Matrix Body Rows with Sticky Left Origin Column
-  const tbody = doc.createElement('tbody');
+  const tbody = createEl(doc, 'tbody');
   const tbodyFragment = doc.createDocumentFragment();
 
   for (let rowIdx = 0; rowIdx < stations.length; rowIdx += 1) {
     const origin = stations[rowIdx]!;
-    const tr = doc.createElement('tr');
+    const tr = createEl(doc, 'tr');
 
-    const originTh = doc.createElement('th');
+    const originTh = createEl(doc, 'th', 'sticky left-0 rm-th-left', formatStationLabel(origin));
     originTh.scope = 'row';
-    originTh.className =
-      'sticky left-0 z-10 border-b border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#161F30] px-3.5 py-2.5 text-left font-semibold whitespace-nowrap text-slate-800 dark:text-slate-100';
-    originTh.textContent = formatStationLabel(origin);
     tr.appendChild(originTh);
 
     for (let colIdx = 0; colIdx < stations.length; colIdx += 1) {
       const destination = stations[colIdx]!;
-      const td = doc.createElement('td');
 
       if (rowIdx >= colIdx) {
-        const isDiagonal = rowIdx === colIdx;
-        td.className = isDiagonal
-          ? 'border-b border-r border-slate-200/80 dark:border-slate-800 bg-slate-200/70 dark:bg-slate-800/80 px-3 py-2.5 text-center text-xs text-slate-400 dark:text-slate-500 select-none'
-          : 'border-b border-r border-slate-200/80 dark:border-slate-800 bg-slate-100/75 dark:bg-slate-900/65 px-3 py-2.5 text-center text-xs text-slate-400 dark:text-slate-600 select-none';
+        const td = createEl(doc, 'td', rowIdx === colIdx ? 'rm-cell-diag' : 'rm-cell-lower', '—');
         td.dataset.tier = 'na';
-        td.textContent = '—';
         td.setAttribute('aria-disabled', 'true');
+        tr.appendChild(td);
       } else {
+        const td = createEl(doc, 'td');
         const pairKey = makePairKey(origin, destination);
         td.dataset.pair = pairKey;
         td.dataset.origin = origin;
@@ -183,12 +153,11 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
           td,
           'na',
           '—',
-          `${formatStationLabel(origin)} → ${formatStationLabel(destination)} (click Scan Matrix)`,
+          `${formatStationLabel(origin)} → ${formatStationLabel(destination)}`,
         );
         cellMap.set(pairKey, td);
+        tr.appendChild(td);
       }
-
-      tr.appendChild(td);
     }
 
     tbodyFragment.appendChild(tr);
@@ -197,16 +166,11 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   tbody.appendChild(tbodyFragment);
   table.append(thead, tbody);
 
-  // Single delegated event listener on tbody for zero-overhead click & keyboard interaction
   if (onCellSelect) {
     const triggerFromEvent = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
+      if (!(target instanceof HTMLElement)) return;
       const cell = target.closest<HTMLTableCellElement>('td[data-pair]');
-      if (!cell?.dataset.pair || !cell.dataset.origin || !cell.dataset.destination) {
-        return;
-      }
+      if (!cell?.dataset.pair || !cell.dataset.origin || !cell.dataset.destination) return;
       onCellSelect({
         pairKey: cell.dataset.pair,
         origin: cell.dataset.origin,
@@ -214,10 +178,7 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
       });
     };
 
-    tbody.addEventListener('click', (event) => {
-      triggerFromEvent(event.target);
-    });
-
+    tbody.addEventListener('click', (event) => triggerFromEvent(event.target));
     tbody.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -236,16 +197,13 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
     seatClass: SeatClass,
   ) => {
     const cell = cellMap.get(pairKey);
-    if (!cell) {
-      return;
-    }
+    if (!cell) return;
     const routeTitle = `${formatStationLabel(cell.dataset.origin ?? '')} → ${formatStationLabel(cell.dataset.destination ?? '')}`;
 
     if (!result) {
-      applyCellPresentation(cell, 'na', '—', `${routeTitle} • Not scanned yet`);
+      applyCellPresentation(cell, 'na', '—', `${routeTitle} • Not scanned`);
       return;
     }
-
     if (result.error) {
       applyCellPresentation(cell, 'error', 'Error', `${routeTitle} • ${result.error}`);
       return;
@@ -253,23 +211,13 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
 
     const classInfo = result.byClass[seatClass];
     if (!classInfo) {
-      applyCellPresentation(
-        cell,
-        'na',
-        '—',
-        `${routeTitle} • ${seatClass} not offered on this segment`,
-      );
+      applyCellPresentation(cell, 'na', '—', `${routeTitle} • ${seatClass} N/A`);
       return;
     }
 
     const tier = classifySeatAvailability(classInfo.seats);
     const badgeText = formatCellBadgeText(classInfo);
-    applyCellPresentation(
-      cell,
-      tier,
-      badgeText,
-      `${routeTitle} • ${seatClass}: ${badgeText} (click for split-ticket options)`,
-    );
+    applyCellPresentation(cell, tier, badgeText, `${routeTitle} • ${seatClass}: ${badgeText}`);
   };
 
   return {
@@ -277,8 +225,7 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
     getCellElement: (pairKey: string) => cellMap.get(pairKey),
     markAllPendingLoading: () => {
       for (const cell of cellMap.values()) {
-        const routeTitle = `${formatStationLabel(cell.dataset.origin ?? '')} → ${formatStationLabel(cell.dataset.destination ?? '')}`;
-        applyCellPresentation(cell, 'loading', '…', `${routeTitle} • Scanning…`);
+        applyCellPresentation(cell, 'loading', '…', 'Scanning…');
       }
     },
     updateCell,
