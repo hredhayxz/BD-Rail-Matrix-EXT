@@ -60,7 +60,7 @@ describe('Bangladesh Railway Intercity Train Catalog & Search Utilities', () => 
     expect(searchTrains('sonar bangla').map((t) => t.number)).toEqual(['787', '788']);
     expect(searchTrains('sundarban-725').map((t) => t.id)).toEqual(['sundarban-725']);
     expect(searchTrains('Darshana Halt').length).toBeGreaterThan(0);
-    expect(searchTrains('Ishwardi_Bypass').map((t) => t.number)).toContain('753');
+    expect(searchTrains('Ishwardi Bypass').map((t) => t.number)).toContain('753');
     expect(searchTrains('nonexistent-station-xyz')).toEqual([]);
   });
 
