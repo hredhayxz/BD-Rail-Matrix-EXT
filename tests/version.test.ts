@@ -15,8 +15,8 @@ describe('Project Skeleton & Zero-Dependency Guardrails', () => {
   it('exposes accurate application metadata and version banner', () => {
     expect(APP_NAME).toBe('BD Rail Matrix');
     expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(getAppBanner()).toBe('BD Rail Matrix v1.0.0');
-    expect(getServiceWorkerVersion()).toBe('1.0.0');
+    expect(getAppBanner()).toBe('BD Rail Matrix v0.0.1');
+    expect(getServiceWorkerVersion()).toBe('0.0.1');
     expect(getContentScriptIdentifier()).toBe('BD Rail Matrix:content');
   });
 
@@ -44,7 +44,7 @@ describe('Project Skeleton & Zero-Dependency Guardrails', () => {
     expect(initDashboard()).toBe(true);
     expect(bootstrapPopup(document)).toBe(true);
     expect(bootstrapDashboard(document)).toBe(true);
-    expect(popupRoot.dataset.app).toBe('BD Rail Matrix v1.0.0');
-    expect(dashRoot.dataset.app).toBe('BD Rail Matrix v1.0.0');
+    expect(popupRoot.dataset.app).toBe('BD Rail Matrix v0.0.1');
+    expect(dashRoot.dataset.app).toBe('BD Rail Matrix v0.0.1');
   });
 });

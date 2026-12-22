@@ -1,6 +1,6 @@
 {
   "name": "bd-rail-matrix",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Ultra-lightweight, zero-framework Manifest V3 browser extension for viewing live Bangladesh Railway seat availability matrices locally.",
   "private": false,
   "type": "module",

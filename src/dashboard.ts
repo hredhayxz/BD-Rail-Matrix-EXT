@@ -12,6 +12,7 @@ import {
   type SessionStatusResponse,
   type TrainDefinition,
 } from './types/rail';
+import { createDatePicker } from './ui/datePicker';
 import { createEl } from './ui/dom';
 import { type MatrixTableController, renderMatrixGrid } from './ui/renderMatrix';
 import { renderSplitTicketModal } from './ui/splitTicketModal';
@@ -226,11 +227,16 @@ export async function mountDashboard(
   toSelect.setAttribute('aria-label', 'Destination station');
 
   const dateWrap = createEl(doc, 'div', 'inline-flex items-center gap-1.5');
-  const dateInput = createEl(doc, 'input', 'rm-input');
-  dateInput.type = 'date';
-  dateInput.id = 'dashboard-date-input';
-  dateInput.value = selectedDate;
-  dateInput.setAttribute('aria-label', 'Journey date');
+  const datePicker = createDatePicker({
+    doc,
+    initialDate: selectedDate,
+    onSelect: (iso) => {
+      selectedDate = iso;
+      syncRunningDaysStrip();
+      void syncLiveTrainRoute();
+    },
+  });
+  const dateInput = datePicker.input;
 
   const dateOffTag = createEl(
     doc,
@@ -240,7 +246,7 @@ export async function mountDashboard(
   );
   dateOffTag.id = 'dashboard-date-off-tag';
   dateOffTag.hidden = true;
-  dateWrap.append(dateInput, dateOffTag);
+  dateWrap.append(datePicker.root, dateOffTag);
 
   const classPillsGroup = createEl(
     doc,
@@ -610,6 +616,7 @@ export async function mountDashboard(
     }
 
     liveRunningDays = live.days;
+    datePicker.setRunningDays(liveRunningDays);
     selectedTrain = {
       ...selectedTrain,
       stations: live.stations,
@@ -624,7 +631,7 @@ export async function mountDashboard(
       const nextDate = findNextRunningDate(selectedDate);
       if (nextDate) {
         selectedDate = nextDate;
-        dateInput.value = nextDate;
+        datePicker.setValue(nextDate);
         setProgressText(`${offMessage} → moved to next running date ${nextDate}`, 0);
       } else {
         setProgressText(offMessage, 0);
@@ -763,7 +770,7 @@ export async function mountDashboard(
     if (!isValidIsoDate(candidate)) return;
 
     if (!isRunningOn(candidate)) {
-      dateInput.value = selectedDate;
+      datePicker.setValue(selectedDate);
       syncRunningDaysStrip();
       dateOffTag.hidden = false;
       setProgressText(offDayMessage(candidate), 0);
@@ -771,6 +778,7 @@ export async function mountDashboard(
     }
 
     selectedDate = candidate;
+    datePicker.setValue(candidate);
     syncRunningDaysStrip();
     void syncLiveTrainRoute();
   });
