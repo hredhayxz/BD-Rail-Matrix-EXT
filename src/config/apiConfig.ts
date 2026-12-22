@@ -18,8 +18,22 @@ export const API_HEADER_KEYS = Object.freeze({
 
 export const SESSION_STORAGE_KEYS = Object.freeze({
   tokenCandidates: ['token', 'access_token', 'auth_token', 'rail_token'] as readonly string[],
-  deviceKeyCandidates: ['x-device-key', 'ssdk', 'device_key', 'deviceKey'] as readonly string[],
-  deviceIdCandidates: ['x-device-id', 'device_id', 'deviceId', 'uuid'] as readonly string[],
+  deviceKeyCandidates: [
+    'x-device-key',
+    'ssdk',
+    's_sdk',
+    'device_key',
+    'device-key',
+    'deviceKey',
+  ] as readonly string[],
+  deviceIdCandidates: [
+    'x-device-id',
+    'uudid',
+    'uuid',
+    'device_id',
+    'device-id',
+    'deviceId',
+  ] as readonly string[],
 });
 
 export const UI_STORAGE_KEYS = Object.freeze({
@@ -31,13 +45,14 @@ export const UI_STORAGE_KEYS = Object.freeze({
 export const API_QUEUE_CONFIG = Object.freeze({
   apiOrigin: 'https://railspaapi.shohoz.com',
   searchTripsPath: '/v1.0/web/bookings/search-trips-v2',
-  batchSize: 3,
-  batchDelayMs: 350,
+  trainRoutesPath: '/v1.0/web/train-routes',
+  batchSize: 1,
+  batchDelayMs: 1_200,
   cacheTtlMs: 60_000,
   requestTimeoutMs: 12_000,
-  maxRetries: 2,
-  initialRetryDelayMs: 500,
-  maxRetryDelayMs: 4_000,
+  maxRetries: 3,
+  initialRetryDelayMs: 2_500,
+  maxRetryDelayMs: 10_000,
   lowSeatThreshold: 10,
 });
 

@@ -162,7 +162,9 @@ describe('Sticky Matrix Grid Renderer & Split-Ticket Helper Panel', () => {
     expect(onCellSelect).toHaveBeenCalledTimes(2);
 
     // Clicking a diagonal N/A cell does nothing
-    const diagonalTd = tableElement.querySelector('tbody td') as HTMLTableCellElement;
+    const diagonalTd = tableElement.querySelector(
+      'tbody td[aria-disabled="true"]',
+    ) as HTMLTableCellElement;
     diagonalTd.click();
     expect(onCellSelect).toHaveBeenCalledTimes(2);
   });

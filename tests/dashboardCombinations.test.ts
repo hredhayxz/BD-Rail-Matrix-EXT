@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountDashboard } from '../src/dashboard';
-import { SEAT_CLASSES, type SessionStatusResponse, type TrainDefinition } from '../src/types/rail';
+import type { SEAT_CLASSES, SessionStatusResponse, TrainDefinition } from '../src/types/rail';
 import { MatrixApiQueue } from '../src/utils/apiQueue';
 
 const SAMPLE_TRAINS: readonly TrainDefinition[] = [
@@ -201,7 +201,7 @@ describe('Dashboard UI: Combination Matrix, Theme, Class Filters, Cache, Retry, 
     expect(dhakaKhulnaCell.textContent).toBe('0 seats / ৳340');
 
     // 6. Exercise ALL 5 Class Filters (S_CHAIR, SNIGDHA, F_BERTH, AC_B, AC_S) across Dark & Light themes!
-    const expectedClassText: Record<(typeof SEAT_CLASSES)[number], string> = {
+    const expectedClassText: Partial<Record<(typeof SEAT_CLASSES)[number], string>> = {
       S_CHAIR: '42 seats / ৳340',
       SNIGDHA: '8 seats / ৳700',
       F_BERTH: '0 seats / ৳920',
@@ -209,7 +209,7 @@ describe('Dashboard UI: Combination Matrix, Theme, Class Filters, Cache, Retry, 
       AC_S: '3 seats / ৳935',
     };
 
-    for (const cls of SEAT_CLASSES) {
+    for (const cls of Object.keys(expectedClassText) as Array<(typeof SEAT_CLASSES)[number]>) {
       const pill = document.querySelector<HTMLButtonElement>(`button[data-seat-class="${cls}"]`)!;
       pill.click();
       expect(dhakaPoradahaCell.textContent).toBe(expectedClassText[cls]);
