@@ -67,7 +67,7 @@ export function validateTrainDefinition(train: TrainDefinition): TrainValidation
     errors.push('Train id must be non-empty.');
   }
 
-  if (!/^\d{3,4}$/.test(train.number.trim())) {
+  if (!/^\d{2,5}$/.test(train.number.trim())) {
     errors.push(`Invalid train number "${train.number}".`);
   }
 
