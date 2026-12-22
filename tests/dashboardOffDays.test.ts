@@ -51,6 +51,18 @@ describe('Dashboard: dynamic off-day handling from live train-routes API', () =>
     expect(wedBadge?.getAttribute('aria-disabled')).toBe('true');
     expect(friBadge?.textContent).toBe('Fri');
 
+    // Open custom calendar popover and verify off-day buttons are truly disabled
+    const trigger = document.getElementById('dashboard-date-trigger')!;
+    trigger.click();
+    const offDayBtn = document.querySelector<HTMLButtonElement>(
+      '#dashboard-date-popover button[data-date="2026-12-23"]',
+    );
+    const runDayBtn = document.querySelector<HTMLButtonElement>(
+      '#dashboard-date-popover button[data-date="2026-12-26"]',
+    );
+    expect(offDayBtn?.disabled).toBe(true);
+    expect(runDayBtn?.disabled).toBe(false);
+
     // 2026-12-23 is a Wednesday (off day) -> reverted with warning & OFF tag shown
     dateInput.value = '2026-12-23';
     dateInput.dispatchEvent(new Event('change'));
