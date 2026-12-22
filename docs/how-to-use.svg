@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" width="920" height="230" role="img" aria-label="BD Rail Matrix install and usage workflow">
+  <defs>
+    <style>
+      .bg { fill: #0B0F19; }
+      .card { fill: #111827; stroke: #1E293B; stroke-width: 1.5; }
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #F8FAFC; }
+      .sub { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #94A3B8; }
+      .step { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #10B981; }
+      .line { stroke: #1E293B; stroke-width: 2; stroke-dasharray: 6 6; }
+      .dot { fill: #10B981; }
+      @keyframes pulse {
+        0%, 100% { stroke: #1E293B; opacity: 0.92; }
+        12%, 22% { stroke: #10B981; opacity: 1; }
+      }
+      @keyframes travel {
+        0% { transform: translateX(0px); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateX(690px); opacity: 0; }
+      }
+      .c1 { animation: pulse 8s infinite 0s; }
+      .c2 { animation: pulse 8s infinite 2s; }
+      .c3 { animation: pulse 8s infinite 4s; }
+      .c4 { animation: pulse 8s infinite 6s; }
+      .runner { animation: travel 8s linear infinite; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="920" height="230" rx="16" />
+  <text x="32" y="38" class="title">BD Rail Matrix — Install &amp; Usage Flow</text>
+  <text x="32" y="56" class="sub">100% client-side, read-only seat availability matrix for Chrome, Edge, Brave, and Firefox</text>
+
+  <line class="line" x1="120" y1="145" x2="800" y2="145" />
+  <circle class="dot runner" cx="120" cy="145" r="5" />
+
+  <g transform="translate(28,84)">
+    <rect class="card c1" width="198" height="114" rx="12" />
+    <text x="16" y="26" class="step">STEP 01</text>
+    <text x="16" y="50" class="title">Download Release</text>
+    <text x="16" y="72" class="sub">Chrome/Edge or Firefox zip</text>
+    <text x="16" y="90" class="sub">from GitHub Releases v0.0.1</text>
+  </g>
+
+  <g transform="translate(250,84)">
+    <rect class="card c2" width="198" height="114" rx="12" />
+    <text x="16" y="26" class="step">STEP 02</text>
+    <text x="16" y="50" class="title">Load Extension</text>
+    <text x="16" y="72" class="sub">chrome://extensions (unpacked)</text>
+    <text x="16" y="90" class="sub">about:debugging (Firefox)</text>
+  </g>
+
+  <g transform="translate(472,84)">
+    <rect class="card c3" width="198" height="114" rx="12" />
+    <text x="16" y="26" class="step">STEP 03</text>
+    <text x="16" y="50" class="title">Sign In &amp; Open</text>
+    <text x="16" y="72" class="sub">Log in on eticket.railway.gov.bd</text>
+    <text x="16" y="90" class="sub">Click Open Matrix Dashboard</text>
+  </g>
+
+  <g transform="translate(694,84)">
+    <rect class="card c4" width="198" height="114" rx="12" />
+    <text x="16" y="26" class="step">STEP 04</text>
+    <text x="16" y="50" class="title">Scan &amp; Export</text>
+    <text x="16" y="72" class="sub">Pick Train, From/To &amp; Date</text>
+    <text x="16" y="90" class="sub">View seats, split-ticket &amp; CSV</text>
+  </g>
+</svg>
