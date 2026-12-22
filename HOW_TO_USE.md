@@ -15,7 +15,7 @@
 ### Installation
 
 1. Open [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases) and download the archive for your browser:
-   - **Chrome / Edge / Brave**: `bd-rail-matrix-chrome-v0.0.1.zip`
+   - **Chrome / Edge / Brave (Chromium)**: `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip`
    - **Firefox**: `bd-rail-matrix-firefox-v0.0.1.zip`
 2. **Chrome / Edge / Brave**:
    - Extract the downloaded zip file.
@@ -52,7 +52,7 @@
 ### ইনস্টলেশন
 
 1. [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases) থেকে আপনার ব্রাউজারের ফাইলটি ডাউনলোড করুন:
-   - **Chrome / Edge / Brave**: `bd-rail-matrix-chrome-v0.0.1.zip`
+   - **Chrome / Edge / Brave (Chromium)**: `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip`
    - **Firefox**: `bd-rail-matrix-firefox-v0.0.1.zip`
 2. **Chrome / Edge / Brave**:
    - ডাউনলোড করা zip ফাইলটি এক্সট্রাক্ট করুন।

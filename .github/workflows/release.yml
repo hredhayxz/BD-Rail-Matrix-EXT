@@ -32,7 +32,7 @@ jobs:
         id: pkg
         run: |
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('public/manifest.json', 'utf8')).version")
-          CHROME_DIR="bd-rail-matrix-chrome-v${VERSION}"
+          CHROME_DIR="bd-rail-matrix-chrome-edge-brave-v${VERSION}"
           FIREFOX_DIR="bd-rail-matrix-firefox-v${VERSION}"
           CHROME_ZIP="${CHROME_DIR}.zip"
           FIREFOX_ZIP="${FIREFOX_DIR}.zip"
