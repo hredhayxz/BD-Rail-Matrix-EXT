@@ -1,6 +1,12 @@
 # How to Use — BD Rail Matrix
 
-![BD Rail Matrix Install and Usage Flow](./docs/how-to-use.svg)
+## Visual Install Walkthrough
+
+![BD Rail Matrix Install Walkthrough](./docs/how-to-install.svg)
+
+## Visual Usage Preview
+
+![BD Rail Matrix Usage Preview](./docs/how-to-use.svg)
 
 ---
 
