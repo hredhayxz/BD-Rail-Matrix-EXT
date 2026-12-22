@@ -21,6 +21,15 @@ BD Rail Matrix requests the minimum Chrome/Edge permissions required to function
 
 Content Security Policy (`script-src 'self'; object-src 'self'`) prevents remote code execution and unauthorized external network script loading.
 
+## Isolated API & Rate-Limit Configuration
+
+All endpoint URLs, header names (`Authorization`, `x-device-key`, `x-device-id`), and polite rate-limiting defaults are strictly isolated in `src/config/apiConfig.ts`:
+
+- **Concurrency Limit**: Max `3` requests per batch
+- **Inter-Batch Delay**: `350 ms` between batches
+- **In-Memory Cache TTL**: `60 s` per `(origin, destination, date)` tuple
+- **Retry Policy**: Up to `2` exponential-backoff retries on transient `429`/`5xx` responses
+
 ## Tech Stack & Tooling
 
 - **Language**: TypeScript (strict mode)
