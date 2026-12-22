@@ -8,6 +8,12 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Dual-Sticky Matrix Grid & Split-Ticket Helper Panel
+
+- **Dual-Sticky Table (`src/ui/renderMatrix.ts`)**: Renders `Origin × Destination` grids via `DocumentFragment` with both a sticky left `Origin` column and a sticky top `Destination` header row. Incremental batch updates target individual `<td data-pair="...">` elements in `O(1)` via an in-memory `Map` without re-rendering the table.
+- **MD3 Heat-Map Color Coding**: Soft emerald (`10+` available seats), amber (`1–9` low seats), coral/rose (`0` sold out), and neutral gray (`—` diagonal / reverse / N/A), paired with an inline color legend.
+- **Interactive Split-Ticket Drawer (`src/ui/splitTicketModal.ts`)**: Clicking or pressing `Enter` on any route cell displays direct segment status alongside ranked 2-leg split-ticket alternatives and direct official booking links to `eticket.railway.gov.bd`.
+
 ## Batched API Queue, Smart Multi-Class Cache & Resilience
 
 `src/utils/apiQueue.ts` implements a polite, fault-tolerant request scheduler (`MatrixApiQueue`):
