@@ -32,10 +32,15 @@ jobs:
         id: pkg
         run: |
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('public/manifest.json', 'utf8')).version")
-          CHROME_ZIP="bd-rail-matrix-chrome-v${VERSION}.zip"
-          FIREFOX_ZIP="bd-rail-matrix-firefox-v${VERSION}.zip"
-          (cd dist && zip -r -9 "../${CHROME_ZIP}" .)
-          (cd dist-firefox && zip -r -9 "../${FIREFOX_ZIP}" .)
+          CHROME_DIR="bd-rail-matrix-chrome-v${VERSION}"
+          FIREFOX_DIR="bd-rail-matrix-firefox-v${VERSION}"
+          CHROME_ZIP="${CHROME_DIR}.zip"
+          FIREFOX_ZIP="${FIREFOX_DIR}.zip"
+          rm -rf "${CHROME_DIR}" "${FIREFOX_DIR}" "${CHROME_ZIP}" "${FIREFOX_ZIP}"
+          cp -r dist "${CHROME_DIR}"
+          cp -r dist-firefox "${FIREFOX_DIR}"
+          zip -r -9 "${CHROME_ZIP}" "${CHROME_DIR}"
+          zip -r -9 "${FIREFOX_ZIP}" "${FIREFOX_DIR}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "chrome_zip=${CHROME_ZIP}" >> "$GITHUB_OUTPUT"
           echo "firefox_zip=${FIREFOX_ZIP}" >> "$GITHUB_OUTPUT"

@@ -35,8 +35,10 @@ describe('Release Pipeline & Version Synchronization Integrity', () => {
     expect(ciYaml).toContain('npm run build');
 
     expect(releaseYaml).toContain('npm run verify');
-    expect(releaseYaml).toContain('bd-rail-matrix-chrome-v${VERSION}.zip');
-    expect(releaseYaml).toContain('bd-rail-matrix-firefox-v${VERSION}.zip');
+    expect(releaseYaml).toContain('CHROME_DIR="bd-rail-matrix-chrome-v${VERSION}"');
+    expect(releaseYaml).toContain('FIREFOX_DIR="bd-rail-matrix-firefox-v${VERSION}"');
+    expect(releaseYaml).toContain('zip -r -9 "${CHROME_ZIP}" "${CHROME_DIR}"');
+    expect(releaseYaml).toContain('zip -r -9 "${FIREFOX_ZIP}" "${FIREFOX_DIR}"');
     expect(releaseYaml).toContain('gh release create');
   });
 });
