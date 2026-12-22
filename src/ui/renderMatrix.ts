@@ -140,9 +140,10 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
       const destination = stations[colIdx]!;
 
       if (rowIdx >= colIdx) {
-        const td = createEl(doc, 'td', rowIdx === colIdx ? 'rm-cell-diag' : 'rm-cell-lower', '—');
+        const td = createEl(doc, 'td', rowIdx === colIdx ? 'rm-cell-diag' : 'rm-cell-lower', '✕');
         td.dataset.tier = 'na';
         td.setAttribute('aria-disabled', 'true');
+        td.title = 'Invalid route (same station or reverse direction)';
         tr.appendChild(td);
       } else {
         const td = createEl(doc, 'td');
