@@ -8,6 +8,14 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## On-Demand Local Session Reader
+
+`src/content.ts` and `src/utils/sessionValidator.ts` inspect `localStorage` on `https://eticket.railway.gov.bd` **only** when explicitly queried via `GET_RAIL_SESSION`:
+
+- Enforces strict origin validation (`https://eticket.railway.gov.bd`).
+- Extracts `token`, `x-device-key` (`ssdk`), and `x-device-id` (`uuid`) without persisting them to disk or external servers.
+- Verifies JWT `exp` claims locally to detect expired sessions upfront and rejects any malformed or control-character values.
+
 ## Bundled Intercity Train Catalog
 
 `src/data/trains.json` bundles ordered route stoppages and supported seat classes (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, `AC_S`) for major Bangladesh Railway intercity trains, isolated into a separate static data chunk during build:
