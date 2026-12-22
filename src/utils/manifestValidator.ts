@@ -11,7 +11,14 @@ export interface ExtensionManifestShape {
   };
   background?: {
     service_worker?: string;
+    scripts?: string[];
     type?: string;
+  };
+  browser_specific_settings?: {
+    gecko?: {
+      id: string;
+      strict_min_version?: string;
+    };
   };
   content_scripts?: Array<{
     matches: string[];
@@ -81,7 +88,10 @@ export function validateManifestSecurity(
     errors.push('Manifest action must specify default_popup.');
   }
 
-  if (!manifest.background?.service_worker) {
+  const hasServiceWorker = Boolean(manifest.background?.service_worker);
+  const hasBackgroundScripts =
+    Array.isArray(manifest.background?.scripts) && manifest.background.scripts.length > 0;
+  if (!hasServiceWorker && !hasBackgroundScripts) {
     errors.push('Manifest background must specify a service_worker.');
   }
 
