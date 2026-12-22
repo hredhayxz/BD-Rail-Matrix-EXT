@@ -16,10 +16,10 @@ import type { SeatClass } from '../src/types/rail';
 
 describe('API Configuration, URL Builders & Date Validation', () => {
   it('enforces exact rate-limit, cache TTL, and batch sizing constants', () => {
-    expect(API_QUEUE_CONFIG.batchSize).toBe(3);
-    expect(API_QUEUE_CONFIG.batchDelayMs).toBe(350);
+    expect(API_QUEUE_CONFIG.batchSize).toBe(1);
+    expect(API_QUEUE_CONFIG.batchDelayMs).toBe(1_200);
     expect(API_QUEUE_CONFIG.cacheTtlMs).toBe(60_000);
-    expect(API_QUEUE_CONFIG.maxRetries).toBe(2);
+    expect(API_QUEUE_CONFIG.maxRetries).toBe(3);
     expect(API_QUEUE_CONFIG.lowSeatThreshold).toBe(10);
     expect(OFFICIAL_PORTAL_CONFIG.homeUrl).toBe('https://eticket.railway.gov.bd/');
   });
@@ -31,7 +31,12 @@ describe('API Configuration, URL Builders & Date Validation', () => {
     expect(isSeatClass('AC_B')).toBe(true);
     expect(isSeatClass('AC_S')).toBe(true);
 
-    expect(isSeatClass('SHOVAN')).toBe(false);
+    expect(isSeatClass('SHOVAN')).toBe(true);
+    expect(isSeatClass('SHULOV')).toBe(true);
+    expect(isSeatClass('AC_CHAIR')).toBe(true);
+    expect(isSeatClass('F_SEAT')).toBe(true);
+    expect(isSeatClass('F_CHAIR')).toBe(true);
+    expect(isSeatClass('INVALID_CLASS')).toBe(false);
     expect(isSeatClass('')).toBe(false);
     expect(isSeatClass(null)).toBe(false);
     expect(isSeatClass(123)).toBe(false);

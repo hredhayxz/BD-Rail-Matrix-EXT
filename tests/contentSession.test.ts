@@ -66,7 +66,7 @@ describe('Content Script On-Demand Session Reader & Validator', () => {
     const storage = createMapStorage({
       token: `"Bearer ${futureJwt}"`,
       ssdk: '"device-key-abc"',
-      uuid: 'device-uuid-999',
+      uudid: 'device-uudid-999',
     });
 
     const res = readSessionFromStorage(storage, NOW);
@@ -75,7 +75,7 @@ describe('Content Script On-Demand Session Reader & Validator', () => {
     expect(res.session).toEqual({
       token: futureJwt,
       deviceKey: 'device-key-abc',
-      deviceId: 'device-uuid-999',
+      deviceId: 'device-uudid-999',
       expiresAt: Math.floor((NOW + 600_000) / 1000) * 1000,
     });
   });

@@ -22,9 +22,11 @@ import {
   buildMatrixCsv,
   triggerCsvDownload,
 } from './utils/csvExport';
+import { fetchLiveTrainRoute } from './utils/liveRoutes';
 import { generateForwardRoutePairs } from './utils/matrixEngine';
 import { applyThemeToDocument, resolveInitialTheme, toggleDocumentTheme } from './utils/theme';
 import {
+  formatStationLabel,
   formatTrainOptionLabel,
   getAllTrains,
   getTrainByIdOrNumber,
@@ -38,6 +40,10 @@ export interface DashboardDependencies {
   apiQueue?: MatrixApiQueue;
   clipboardWriteText?: (text: string) => Promise<void>;
   downloadCsv?: (csv: string, filename: string) => boolean;
+  loadLiveRoute?: (
+    trainNumber: string,
+    dateOfJourney: string,
+  ) => Promise<{ stations: string[]; days: string[] } | null>;
   trains?: readonly TrainDefinition[];
 }
 
@@ -70,6 +76,12 @@ function createDefaultDependencies(): Required<DashboardDependencies> {
       await globalThis.navigator.clipboard.writeText(text);
     },
     downloadCsv: (csv, filename) => triggerCsvDownload(csv, filename),
+    async loadLiveRoute(
+      trainNumber: string,
+      dateOfJourney: string,
+    ): Promise<{ stations: string[]; days: string[] } | null> {
+      return await fetchLiveTrainRoute(trainNumber, dateOfJourney);
+    },
     trains: getAllTrains(),
   };
 }
@@ -205,11 +217,30 @@ export async function mountDashboard(
   trainSelect.id = 'dashboard-train-select';
   trainSelect.setAttribute('aria-label', 'Select intercity train');
 
+  const fromSelect = createEl(doc, 'select', 'rm-input');
+  fromSelect.id = 'dashboard-from-select';
+  fromSelect.setAttribute('aria-label', 'Current boarding station');
+
+  const toSelect = createEl(doc, 'select', 'rm-input');
+  toSelect.id = 'dashboard-to-select';
+  toSelect.setAttribute('aria-label', 'Destination station');
+
+  const dateWrap = createEl(doc, 'div', 'inline-flex items-center gap-1.5');
   const dateInput = createEl(doc, 'input', 'rm-input');
   dateInput.type = 'date';
   dateInput.id = 'dashboard-date-input';
   dateInput.value = selectedDate;
   dateInput.setAttribute('aria-label', 'Journey date');
+
+  const dateOffTag = createEl(
+    doc,
+    'span',
+    'rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
+    'OFF',
+  );
+  dateOffTag.id = 'dashboard-date-off-tag';
+  dateOffTag.hidden = true;
+  dateWrap.append(dateInput, dateOffTag);
 
   const classPillsGroup = createEl(
     doc,
@@ -219,11 +250,21 @@ export async function mountDashboard(
   classPillsGroup.id = 'dashboard-class-pills';
   classPillsGroup.setAttribute('role', 'group');
 
+  let detectedClasses = new Set<SeatClass>();
   const classButtons = new Map<SeatClass, HTMLButtonElement>();
   const syncClassPillStyles = () => {
+    const restrictToDetected = detectedClasses.size > 0;
+    if (restrictToDetected && !detectedClasses.has(selectedClass)) {
+      const firstAvailable = SEAT_CLASSES.find((cls) => detectedClasses.has(cls));
+      if (firstAvailable) {
+        selectedClass = firstAvailable;
+      }
+    }
+
     for (const cls of SEAT_CLASSES) {
       const btn = classButtons.get(cls);
       if (!btn) continue;
+      btn.hidden = restrictToDetected && !detectedClasses.has(cls);
       const active = cls === selectedClass;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active ? 'rm-pill-active' : 'rm-pill-inactive';
@@ -246,7 +287,7 @@ export async function mountDashboard(
     classPillsGroup.appendChild(pill);
   }
   syncClassPillStyles();
-  leftInputs.append(trainSelect, dateInput, classPillsGroup);
+  leftInputs.append(trainSelect, fromSelect, toSelect, dateWrap, classPillsGroup);
 
   const rightButtons = createEl(doc, 'div', 'flex flex-wrap items-center gap-2');
   const exportCsvBtn = createEl(doc, 'button', 'rm-btn-secondary', '⇩ Export CSV');
@@ -285,8 +326,13 @@ export async function mountDashboard(
     'text-xs font-medium text-emerald-800 dark:text-emerald-300',
   );
   progressCaption.id = 'dashboard-progress-text';
+  const runningDaysRow = createEl(doc, 'div', 'flex flex-wrap items-center gap-1.5 text-[11px]');
+  runningDaysRow.id = 'dashboard-running-days';
+  runningDaysRow.hidden = true;
+  runningDaysRow.setAttribute('aria-label', 'Train running and off days');
+
   progressBox.append(progressTrack, progressCaption);
-  controlsCard.append(controlsRow, progressBox);
+  controlsCard.append(controlsRow, runningDaysRow, progressBox);
 
   // Inline 401/403 Re-Authentication Banner
   const authBanner = createEl(
@@ -402,17 +448,69 @@ export async function mountDashboard(
     trainSelect.value = selectedTrain.id;
   };
 
+  const getActiveStations = (): string[] => {
+    const all = selectedTrain.stations;
+    if (all.length < 2) return [...all];
+    const fromIdx = Math.max(0, all.indexOf(fromSelect.value));
+    const rawToIdx = all.indexOf(toSelect.value);
+    const toIdx = rawToIdx > fromIdx ? rawToIdx : all.length - 1;
+    return all.slice(fromIdx, toIdx + 1);
+  };
+
+  const populateStationRangeOptions = () => {
+    const stations = selectedTrain.stations;
+    fromSelect.textContent = '';
+    toSelect.textContent = '';
+
+    for (let i = 0; i < stations.length - 1; i += 1) {
+      const code = stations[i]!;
+      const opt = createEl(doc, 'option', undefined, `From: ${formatStationLabel(code)}`);
+      opt.value = code;
+      fromSelect.appendChild(opt);
+    }
+
+    for (let i = 1; i < stations.length; i += 1) {
+      const code = stations[i]!;
+      const opt = createEl(doc, 'option', undefined, `To: ${formatStationLabel(code)}`);
+      opt.value = code;
+      toSelect.appendChild(opt);
+    }
+
+    fromSelect.value = stations[0] ?? '';
+    toSelect.value = stations[stations.length - 1] ?? '';
+  };
+
+  const syncToOptionsForFrom = () => {
+    const stations = selectedTrain.stations;
+    const fromIdx = Math.max(0, stations.indexOf(fromSelect.value));
+    const prevTo = toSelect.value;
+    toSelect.textContent = '';
+
+    for (let i = fromIdx + 1; i < stations.length; i += 1) {
+      const code = stations[i]!;
+      const opt = createEl(doc, 'option', undefined, `To: ${formatStationLabel(code)}`);
+      opt.value = code;
+      toSelect.appendChild(opt);
+    }
+
+    const stillValid = stations.indexOf(prevTo) > fromIdx;
+    toSelect.value = stillValid ? prevTo : (stations[stations.length - 1] ?? '');
+  };
+
   const rebuildMatrix = () => {
     currentResults = new Map();
-    const pairs = generateForwardRoutePairs(selectedTrain.stations);
+    detectedClasses = new Set();
+    syncClassPillStyles();
+    const activeStations = getActiveStations();
+    const pairs = generateForwardRoutePairs(activeStations);
     matrixController = renderMatrixGrid({
       container: matrixCard,
-      stations: selectedTrain.stations,
+      stations: activeStations,
       seatClass: selectedClass,
       onCellSelect: ({ origin, destination }) => {
         renderSplitTicketModal({
           host: modalHost,
-          train: selectedTrain,
+          train: { ...selectedTrain, stations: activeStations },
           origin,
           destination,
           dateOfJourney: selectedDate,
@@ -421,7 +519,114 @@ export async function mountDashboard(
         });
       },
     });
-    setProgressText(`Ready to scan ${pairs.length} routes • Select date & click Scan Matrix`, 0);
+    setProgressText(
+      `Ready to scan ${pairs.length} routes (${activeStations.length} stations) • Click Scan Matrix`,
+      0,
+    );
+  };
+
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+  let liveRunningDays: string[] = [];
+
+  const getWeekdayShort = (isoDate: string): string => {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    if (!y || !m || !d) return '';
+    return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] ?? '';
+  };
+
+  const addDaysIso = (isoDate: string, days: number): string => {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const next = new Date(Date.UTC(y!, m! - 1, d! + days));
+    return next.toISOString().slice(0, 10);
+  };
+
+  const isRunningOn = (isoDate: string): boolean =>
+    liveRunningDays.length === 0 || liveRunningDays.includes(getWeekdayShort(isoDate));
+
+  const findNextRunningDate = (isoDate: string): string | null => {
+    for (let i = 1; i <= 7; i += 1) {
+      const candidate = addDaysIso(isoDate, i);
+      if (isRunningOn(candidate)) return candidate;
+    }
+    return null;
+  };
+
+  const offDayMessage = (isoDate: string): string =>
+    `⚠ ${selectedTrain.name} (${selectedTrain.number}) is OFF on ${getWeekdayShort(isoDate)} • Runs: ${liveRunningDays.join(', ')}`;
+
+  const syncRunningDaysStrip = (highlightIso: string = selectedDate) => {
+    const selectedDay = getWeekdayShort(highlightIso);
+    dateOffTag.hidden = isRunningOn(highlightIso);
+
+    if (liveRunningDays.length === 0) {
+      runningDaysRow.hidden = true;
+      runningDaysRow.textContent = '';
+      return;
+    }
+
+    runningDaysRow.hidden = false;
+    runningDaysRow.textContent = '';
+    runningDaysRow.appendChild(
+      createEl(doc, 'span', 'mr-1 font-medium text-slate-500 dark:text-slate-400', 'Schedule:'),
+    );
+
+    for (const day of WEEKDAYS) {
+      const runs = liveRunningDays.includes(day);
+      const isSelected = day === selectedDay;
+      const badge = createEl(
+        doc,
+        'span',
+        runs
+          ? `rounded-md px-2 py-0.5 font-semibold ${
+              isSelected
+                ? 'bg-emerald-500 text-white shadow-2xs'
+                : 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+            }`
+          : 'rounded-md bg-rose-500/12 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300 line-through',
+        runs ? day : `${day} OFF`,
+      );
+      badge.dataset.weekday = day;
+      badge.dataset.running = String(runs);
+      if (!runs) badge.setAttribute('aria-disabled', 'true');
+      runningDaysRow.appendChild(badge);
+    }
+  };
+
+  const syncLiveTrainRoute = async () => {
+    const trainIdAtStart = selectedTrain.id;
+    const dateAtStart = selectedDate;
+    const live = await deps.loadLiveRoute(selectedTrain.number, selectedDate);
+    if (
+      !live ||
+      live.stations.length < 2 ||
+      selectedTrain.id !== trainIdAtStart ||
+      selectedDate !== dateAtStart
+    ) {
+      return;
+    }
+
+    liveRunningDays = live.days;
+    selectedTrain = {
+      ...selectedTrain,
+      stations: live.stations,
+      origin: live.stations[0]!,
+      destination: live.stations[live.stations.length - 1]!,
+    };
+    populateStationRangeOptions();
+    rebuildMatrix();
+
+    if (!isRunningOn(selectedDate)) {
+      const offMessage = offDayMessage(selectedDate);
+      const nextDate = findNextRunningDate(selectedDate);
+      if (nextDate) {
+        selectedDate = nextDate;
+        dateInput.value = nextDate;
+        setProgressText(`${offMessage} → moved to next running date ${nextDate}`, 0);
+      } else {
+        setProgressText(offMessage, 0);
+      }
+    }
+    syncRunningDaysStrip();
   };
 
   const refreshSessionState = async (): Promise<SessionStatusResponse> => {
@@ -436,6 +641,10 @@ export async function mountDashboard(
       setProgressText('Please select a valid journey date (YYYY-MM-DD) before scanning.', 0);
       return;
     }
+    if (!isRunningOn(candidateDate)) {
+      setProgressText(offDayMessage(candidateDate), 0);
+      return;
+    }
     selectedDate = candidateDate;
 
     const activeSession = await refreshSessionState();
@@ -447,7 +656,7 @@ export async function mountDashboard(
     }
 
     authBanner.hidden = true;
-    const pairs = generateForwardRoutePairs(selectedTrain.stations);
+    const pairs = generateForwardRoutePairs(getActiveStations());
     currentResults = new Map();
     isScanning = true;
     syncScanButtonUi();
@@ -463,6 +672,10 @@ export async function mountDashboard(
         session: activeSession.session,
         onCellUpdate: (cellResult) => {
           currentResults.set(cellResult.key, cellResult);
+          for (const cls of Object.keys(cellResult.byClass) as SeatClass[]) {
+            detectedClasses.add(cls);
+          }
+          syncClassPillStyles();
           matrixController?.updateCell(cellResult.key, cellResult, selectedClass);
         },
         onProgress: ({ completed, total, percentage }) => {
@@ -513,6 +726,7 @@ export async function mountDashboard(
     populateTrainOptions(trainSearchInput.value);
     if (selectedTrain.id !== prevId) {
       writePref(UI_STORAGE_KEYS.selectedTrainId, selectedTrain.id);
+      populateStationRangeOptions();
       rebuildMatrix();
     }
   });
@@ -523,12 +737,38 @@ export async function mountDashboard(
     if (picked) {
       selectedTrain = picked;
       writePref(UI_STORAGE_KEYS.selectedTrainId, selectedTrain.id);
+      populateStationRangeOptions();
       rebuildMatrix();
+      void syncLiveTrainRoute();
     }
   });
 
+  fromSelect.addEventListener('change', () => {
+    if (isScanning) deps.apiQueue.cancelActiveScan();
+    syncToOptionsForFrom();
+    rebuildMatrix();
+  });
+
+  toSelect.addEventListener('change', () => {
+    if (isScanning) deps.apiQueue.cancelActiveScan();
+    rebuildMatrix();
+  });
+
   dateInput.addEventListener('change', () => {
-    if (isValidIsoDate(dateInput.value.trim())) selectedDate = dateInput.value.trim();
+    const candidate = dateInput.value.trim();
+    if (!isValidIsoDate(candidate)) return;
+
+    if (!isRunningOn(candidate)) {
+      dateInput.value = selectedDate;
+      syncRunningDaysStrip();
+      dateOffTag.hidden = false;
+      setProgressText(offDayMessage(candidate), 0);
+      return;
+    }
+
+    selectedDate = candidate;
+    syncRunningDaysStrip();
+    void syncLiveTrainRoute();
   });
 
   scanBtn.addEventListener('click', () => {
@@ -545,7 +785,7 @@ export async function mountDashboard(
 
   exportCsvBtn.addEventListener('click', () => {
     const csv = buildMatrixCsv({
-      train: selectedTrain,
+      train: { ...selectedTrain, stations: getActiveStations() },
       dateOfJourney: selectedDate,
       seatClass: selectedClass,
       resultsMap: currentResults,
@@ -555,7 +795,7 @@ export async function mountDashboard(
 
   copyMatrixBtn.addEventListener('click', () => {
     const tsv = buildMatrixClipboardTsv({
-      train: selectedTrain,
+      train: { ...selectedTrain, stations: getActiveStations() },
       dateOfJourney: selectedDate,
       seatClass: selectedClass,
       resultsMap: currentResults,
@@ -574,8 +814,10 @@ export async function mountDashboard(
   });
 
   populateTrainOptions('');
+  populateStationRangeOptions();
   rebuildMatrix();
   await refreshSessionState();
+  void syncLiveTrainRoute();
   return true;
 }
 

@@ -115,7 +115,9 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   cornerTh.scope = 'col';
   headRow.appendChild(cornerTh);
 
-  for (const dest of stations) {
+  // Skip index 0 as a destination column because no station can travel forward to the origin
+  for (let colIdx = 1; colIdx < stations.length; colIdx += 1) {
+    const dest = stations[colIdx]!;
     const th = createEl(doc, 'th', 'sticky top-0 rm-th-top', formatStationLabel(dest));
     th.scope = 'col';
     headRow.appendChild(th);
@@ -125,7 +127,8 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   const tbody = createEl(doc, 'tbody');
   const tbodyFragment = doc.createDocumentFragment();
 
-  for (let rowIdx = 0; rowIdx < stations.length; rowIdx += 1) {
+  // Skip final station as an origin row because no station exists after the destination
+  for (let rowIdx = 0; rowIdx < stations.length - 1; rowIdx += 1) {
     const origin = stations[rowIdx]!;
     const tr = createEl(doc, 'tr');
 
@@ -133,7 +136,7 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
     originTh.scope = 'row';
     tr.appendChild(originTh);
 
-    for (let colIdx = 0; colIdx < stations.length; colIdx += 1) {
+    for (let colIdx = 1; colIdx < stations.length; colIdx += 1) {
       const destination = stations[colIdx]!;
 
       if (rowIdx >= colIdx) {

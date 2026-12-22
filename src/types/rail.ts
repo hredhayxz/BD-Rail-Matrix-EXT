@@ -1,4 +1,15 @@
-export const SEAT_CLASSES = ['S_CHAIR', 'SNIGDHA', 'F_BERTH', 'AC_B', 'AC_S'] as const;
+export const SEAT_CLASSES = [
+  'S_CHAIR',
+  'SNIGDHA',
+  'F_BERTH',
+  'F_SEAT',
+  'F_CHAIR',
+  'AC_B',
+  'AC_S',
+  'AC_CHAIR',
+  'SHOVAN',
+  'SHULOV',
+] as const;
 
 export type SeatClass = (typeof SEAT_CLASSES)[number];
 

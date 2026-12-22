@@ -20,15 +20,20 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 
 ## 2. Key Engineering Highlights
 
-- **Ultra-Small Footprint (~16.2 KB Gzipped Core JS)**: Instant popup and full-page dashboard startup without React, Preact, or virtual-DOM runtime overhead.
+- **Ultra-Small Footprint (~17.5 KB Gzipped Core JS)**: Instant popup and full-page dashboard startup without React, Preact, or virtual-DOM runtime overhead.
+- **Fully Dynamic Live Routes, Classes & Schedule Sync**:
+  - Fetches ordered station stops and running weekdays dynamically from the public `POST /v1.0/web/train-routes` endpoint (no hardcoded station names or off-days; offline fallback via `src/data/trains.json`).
+  - Displays a live 7-day **Schedule strip** marking `OFF` days clearly, shows an inline **`OFF` tag** next to the date picker when an off-day is blocked, auto-advances to the next running date on load, and prevents wasted API scans on off-days.
+  - Supports **From / To sub-route slicing** so users can scan only the exact corridor they care about (reducing API calls drastically).
+  - Supports all **10 official seat classes** (`S_CHAIR`, `SNIGDHA`, `F_BERTH`, `F_SEAT`, `F_CHAIR`, `AC_B`, `AC_S`, `AC_CHAIR`, `SHOVAN`, `SHULOV`) and dynamically hides classes absent on the selected train.
 - **Dual-Sticky Material Design 3 Matrix Grid**:
-  - Sticky left `Origin` station column + sticky top `Destination` header row + dual-sticky corner cell.
+  - Sticky left `Origin` station column + sticky top `Destination` header row + dual-sticky corner cell (omits redundant first destination column and final origin row).
   - Built once via `DocumentFragment` and updated incrementally in `O(1)` per route cell via `data-pair` attributes without full-table re-renders.
   - Clean Light & Dark MD3 themes (`#10B981` emerald primary, `#0B0F19` deep dark surface) persisted locally.
 - **Smart Multi-Class 60s Cache & Polite Rate-Limited Queue**:
-  - Caps concurrency at `3` requests per batch with a `350 ms` inter-batch delay.
-  - Caches multi-class `seat_types` responses in memory for `60 s`, allowing instant `O(1)` toggling across `S_CHAIR`, `SNIGDHA`, `F_BERTH`, `AC_B`, and `AC_S` with zero redundant network traffic.
-  - Exponential backoff (`maxRetries: 2`) on HTTP `429`/`5xx` and transient timeouts, plus instant `AbortController` cancellation.
+  - Uses sequential pacing (`1` request at a time, `1200 ms` delay) to avoid Shohoz HTTP `429` rate limits.
+  - Caches multi-class `seat_types` responses in memory for `60 s`, allowing instant `O(1)` toggling across available seat classes with zero redundant network traffic.
+  - Exponential backoff (`maxRetries: 3`, starting at `2500 ms`) on HTTP `429`/`5xx` and transient timeouts, plus instant `AbortController` cancellation.
 - **Graceful Mid-Scan `401`/`403` Recovery**: Automatically pauses remaining batches if a railway session expires mid-scan and displays an inline re-login banner with a one-click `Retry` action.
 - **2-Leg Split-Ticket Solver**: Clicking any route cell opens a lightweight split-ticket panel showing direct availability alongside ranked `Origin → Via → Destination` combinations on the same train, with direct official booking links.
 - **Excel-Ready CSV & Clipboard TSV Export**: Exports UTF-8 BOM CSV files (preserving `৳` Taka symbols in Excel) and tab-separated clipboard tables with OWASP formula-injection protection.
@@ -47,12 +52,14 @@ flowchart LR
         POP["popup.ts"] --> BG["background.ts (Service Worker)"]
         DASH["dashboard.ts"] --> BG
         BG --> CS
+        DASH --> LR["liveRoutes.ts (train-routes API)"]
         DASH --> ENG["matrixEngine.ts + csvExport.ts"]
-        DASH --> Q["MatrixApiQueue (3 req / 350ms + 60s Cache)"]
+        DASH --> Q["MatrixApiQueue (1 req / 1200ms + 60s Cache)"]
         Q -->|"O(1) data-pair update"| UI["renderMatrix.ts + splitTicketModal.ts"]
     end
 
-    Q -->|"Read-only GET search-trips-v2"| API["railspaapi.shohoz.com"]
+    LR -->|"Public POST train-routes"| API["railspaapi.shohoz.com"]
+    Q -->|"Read-only GET search-trips-v2"| API
 ```
 
 ### Project Structure
@@ -73,7 +80,7 @@ flowchart LR
 │   ├── styles/main.css            # Tailwind CSS v4 MD3 Light/Dark component styles
 │   ├── types/rail.ts              # Shared strict TypeScript domain models
 │   ├── ui/                        # Pure DOM DocumentFragment matrix & split-ticket modal renderers
-│   ├── utils/                     # Matrix engine, batched API queue, session validator, CSV exporter
+│   ├── utils/                     # Live routes, matrix engine, API queue, session validator, CSV exporter
 │   ├── background.ts              # MV3 service worker session & tab coordinator
 │   ├── content.ts                 # On-demand eticket.railway.gov.bd session reader
 │   ├── dashboard.ts               # Full-page MD3 Matrix Dashboard controller
