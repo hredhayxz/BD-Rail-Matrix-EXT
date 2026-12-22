@@ -8,6 +8,14 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## RFC-4180 CSV & Clipboard Matrix Export
+
+`src/utils/csvExport.ts` provides one-click local matrix exporting:
+
+- **Excel-Ready UTF-8 CSV Export**: Prepends a UTF-8 BOM on download so Bangladeshi Taka (`৳`) fare symbols render cleanly in Excel, LibreOffice, and Numbers.
+- **Clipboard TSV Copy**: Formats tab-separated tables ready to paste directly into Google Sheets, Notion, or chat apps.
+- **Spreadsheet Formula-Injection Defense**: Neutralizes fields beginning with `=`, `+`, `-`, `@`, `\t`, or `\r` per OWASP CSV security guidelines.
+
 ## Dual-Sticky Matrix Grid & Split-Ticket Helper Panel
 
 - **Dual-Sticky Table (`src/ui/renderMatrix.ts`)**: Renders `Origin × Destination` grids via `DocumentFragment` with both a sticky left `Origin` column and a sticky top `Destination` header row. Incremental batch updates target individual `<td data-pair="...">` elements in `O(1)` via an in-memory `Map` without re-rendering the table.
