@@ -8,6 +8,19 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Read-Only & Informational**: Never performs auto-booking, seat holding, or payment actions. Purchase official tickets exclusively on [eticket.railway.gov.bd](https://eticket.railway.gov.bd/).
 - **Zero Runtime Dependencies**: Built with pure Vanilla TypeScript, Vite, and Tailwind CSS for instant startup and an ultra-small production bundle (~15–25 KB JS).
 
+## Manifest V3 Permissions & Security Scope
+
+BD Rail Matrix requests the minimum Chrome/Edge permissions required to function locally:
+
+| Permission / Host                  | Purpose                                                                                                               |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `storage`                          | Persists local UI preferences (such as Light/Dark theme selection).                                                   |
+| `activeTab` & `scripting`          | Reads your active `eticket.railway.gov.bd` session headers on demand when opening or refreshing the Matrix Dashboard. |
+| `https://eticket.railway.gov.bd/*` | Detects whether you are signed in on the official railway portal.                                                     |
+| `https://railspaapi.shohoz.com/*`  | Executes read-only route seat-availability queries directly from your browser.                                        |
+
+Content Security Policy (`script-src 'self'; object-src 'self'`) prevents remote code execution and unauthorized external network script loading.
+
 ## Tech Stack & Tooling
 
 - **Language**: TypeScript (strict mode)
