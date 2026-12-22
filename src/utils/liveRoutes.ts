@@ -1,9 +1,21 @@
 import { API_QUEUE_CONFIG, isValidIsoDate } from '../config/apiConfig';
 import { normalizeOrderedStations } from './matrixEngine';
 
+export interface StationTimeInfo {
+  arrivalTime?: string;
+  departureTime?: string;
+}
+
 export interface LiveTrainRouteResult {
   stations: string[];
   days: string[];
+  stationTimes?: Record<string, StationTimeInfo>;
+}
+
+function cleanTimeLabel(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.replace(/\s*BST\s*$/i, '').trim();
+  return trimmed ? trimmed : undefined;
 }
 
 const routeCache = new Map<string, LiveTrainRouteResult>();
@@ -66,11 +78,30 @@ export async function fetchLiveTrainRoute(
       return null;
     }
 
+    const stationTimes: Record<string, StationTimeInfo> = {};
+    for (const stop of rawRoutes as Array<{
+      city?: unknown;
+      arrival_time?: unknown;
+      departure_time?: unknown;
+    }>) {
+      if (typeof stop?.city !== 'string') continue;
+      const key = stop.city.trim();
+      if (!key) continue;
+      const arrivalTime = cleanTimeLabel(stop.arrival_time);
+      const departureTime = cleanTimeLabel(stop.departure_time);
+      if (arrivalTime || departureTime) {
+        stationTimes[key] = {
+          ...(arrivalTime ? { arrivalTime } : {}),
+          ...(departureTime ? { departureTime } : {}),
+        };
+      }
+    }
+
     const days = Array.isArray(payload?.data?.days)
       ? payload.data.days.filter((d): d is string => typeof d === 'string')
       : [];
 
-    const result: LiveTrainRouteResult = { stations, days };
+    const result: LiveTrainRouteResult = { stations, days, stationTimes };
     routeCache.set(cacheKey, result);
     return result;
   } catch {

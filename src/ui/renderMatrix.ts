@@ -1,4 +1,5 @@
 import type { AvailabilityTier, RouteCellResult, SeatClass } from '../types/rail';
+import type { StationTimeInfo } from '../utils/liveRoutes';
 import {
   classifySeatAvailability,
   formatCellBadgeText,
@@ -18,6 +19,7 @@ export interface RenderMatrixOptions {
   container: HTMLElement;
   stations: readonly string[];
   seatClass: SeatClass;
+  stationTimes?: Readonly<Record<string, StationTimeInfo>>;
   onCellSelect?: (payload: MatrixCellClickPayload) => void;
 }
 
@@ -118,8 +120,20 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
   // Skip index 0 as a destination column because no station can travel forward to the origin
   for (let colIdx = 1; colIdx < stations.length; colIdx += 1) {
     const dest = stations[colIdx]!;
-    const th = createEl(doc, 'th', 'sticky top-0 rm-th-top', formatStationLabel(dest));
+    const th = createEl(doc, 'th', 'sticky top-0 rm-th-top');
     th.scope = 'col';
+    th.appendChild(createEl(doc, 'div', undefined, formatStationLabel(dest)));
+    const arrTime = options.stationTimes?.[dest]?.arrivalTime;
+    if (arrTime) {
+      th.appendChild(
+        createEl(
+          doc,
+          'div',
+          'text-[10px] font-normal text-slate-400 dark:text-slate-500 mt-0.5',
+          `Arr ${arrTime}`,
+        ),
+      );
+    }
     headRow.appendChild(th);
   }
   thead.appendChild(headRow);
@@ -132,8 +146,20 @@ export function renderMatrixGrid(options: RenderMatrixOptions): MatrixTableContr
     const origin = stations[rowIdx]!;
     const tr = createEl(doc, 'tr');
 
-    const originTh = createEl(doc, 'th', 'sticky left-0 rm-th-left', formatStationLabel(origin));
+    const originTh = createEl(doc, 'th', 'sticky left-0 rm-th-left');
     originTh.scope = 'row';
+    originTh.appendChild(createEl(doc, 'div', undefined, formatStationLabel(origin)));
+    const depTime = options.stationTimes?.[origin]?.departureTime;
+    if (depTime) {
+      originTh.appendChild(
+        createEl(
+          doc,
+          'div',
+          'text-[10px] font-normal text-slate-400 dark:text-slate-500 mt-0.5',
+          `Dep ${depTime}`,
+        ),
+      );
+    }
     tr.appendChild(originTh);
 
     for (let colIdx = 1; colIdx < stations.length; colIdx += 1) {

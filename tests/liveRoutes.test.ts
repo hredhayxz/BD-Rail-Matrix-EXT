@@ -43,6 +43,7 @@ describe('Live Train Routes Loader (Public Shohoz Endpoint)', () => {
     expect(first).toEqual({
       days: ['Fri', 'Sat', 'Sun'],
       stations: ['Dhaka', 'Biman_Bandar', 'Joydebpur'],
+      stationTimes: {},
     });
     expect(fetchFn).toHaveBeenCalledTimes(1);
 
