@@ -283,9 +283,9 @@ export async function mountDashboard(
     const seatTotals = new Map<SeatClass, number>();
     for (const cell of currentResults.values()) {
       for (const [cls, info] of Object.entries(cell.byClass) as Array<
-        [SeatClass, { availableSeats?: number }]
+        [SeatClass, { seats?: number }]
       >) {
-        const seats = info?.availableSeats ?? 0;
+        const seats = info?.seats ?? 0;
         if (seats > 0) {
           seatTotals.set(cls, (seatTotals.get(cls) ?? 0) + seats);
         }
@@ -786,10 +786,12 @@ export async function mountDashboard(
 
     authBanner.hidden = true;
     const allPairs = generateForwardRoutePairs(getActiveStations());
-    const pairs = allPairs.filter((p) => {
-      const existing = currentResults.get(p.key);
-      return !existing || Boolean(existing.error);
-    });
+    const pairs = allPairs
+      .filter((p) => {
+        const existing = currentResults.get(p.key);
+        return !existing || Boolean(existing.error);
+      })
+      .sort((a, b) => b.destinationIndex - b.originIndex - (a.destinationIndex - a.originIndex));
     if (pairs.length === 0) {
       setProgressText(`All ${allPairs.length} routes already loaded from memory • 100%`, 100);
       return;
