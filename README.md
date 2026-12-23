@@ -17,6 +17,7 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Zero Credential Collection**: Never prompts for, reads, or stores passwords, phone numbers, NIDs, or payment details. Active session headers (`token`, `x-device-key`, `x-device-id`) are read strictly on demand from `https://eticket.railway.gov.bd` and sent solely to the official `https://railspaapi.shohoz.com` endpoint.
 - **Read-Only & Informational**: Contains **no** auto-booking, ticket-holding, seat-locking, or checkout automation. Always purchase tickets directly on the official Bangladesh Railway portal: **[https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/)**.
 - **Zero Runtime Supply-Chain Surface**: Built with **0 runtime npm dependencies** (pure Vanilla TypeScript + Tailwind CSS static utilities), strict Manifest V3 CSP (`script-src 'self'; object-src 'self'`), pure DOM text rendering (`textContent`), and OWASP CSV formula-injection neutralization.
+- **Full Privacy Policy**: See **[PRIVACY.md](./PRIVACY.md)** for the Chrome Web Store-ready privacy policy and permission justifications.
 
 ---
 
