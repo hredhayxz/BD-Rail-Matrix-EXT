@@ -76,6 +76,9 @@ export function createDatePicker(options: DatePickerOptions): DatePickerControll
   popover.hidden = true;
   popover.setAttribute('role', 'dialog');
   popover.setAttribute('aria-label', 'Choose journey date');
+  popover.addEventListener('click', (event) => {
+    event.stopPropagation();
+  });
 
   const isRunningDay = (weekdayShort: string): boolean =>
     runningDays.length === 0 || runningDays.includes(weekdayShort);

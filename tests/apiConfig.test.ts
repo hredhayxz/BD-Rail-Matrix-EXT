@@ -17,7 +17,7 @@ import type { SeatClass } from '../src/types/rail';
 describe('API Configuration, URL Builders & Date Validation', () => {
   it('enforces exact rate-limit, cache TTL, and batch sizing constants', () => {
     expect(API_QUEUE_CONFIG.batchSize).toBe(1);
-    expect(API_QUEUE_CONFIG.batchDelayMs).toBe(1_200);
+    expect(API_QUEUE_CONFIG.batchDelayMs).toBe(1_100);
     expect(API_QUEUE_CONFIG.cacheTtlMs).toBe(60_000);
     expect(API_QUEUE_CONFIG.maxRetries).toBe(3);
     expect(API_QUEUE_CONFIG.lowSeatThreshold).toBe(10);

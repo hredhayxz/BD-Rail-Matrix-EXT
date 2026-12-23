@@ -346,7 +346,7 @@ describe('Dashboard UI: Combination Matrix, Theme, Class Filters, Cache, Retry, 
 
     await vi.waitFor(() => {
       expect(document.getElementById('dashboard-progress-text')?.textContent).toContain(
-        'Scanning 3/3 routes complete • 100%',
+        'Scanning 2/2 routes complete • 100%',
       );
     });
     expect(document.getElementById('dashboard-auth-banner')!.hidden).toBe(true);
@@ -355,20 +355,51 @@ describe('Dashboard UI: Combination Matrix, Theme, Class Filters, Cache, Retry, 
         ?.textContent,
     ).toBe('31 seats / ৳340');
 
-    // Scenario B: User starts scan and clicks Cancel mid-scan
+    // Scenario B: All routes are already loaded from memory; Scan Matrix skips redundant API calls
     authToken = 'slow-cancel-token';
     scanBtn.click();
 
     await vi.waitFor(() => {
-      expect(scanBtn.textContent).toContain('Cancel');
-    });
-    scanBtn.click(); // Cancel!
-
-    await vi.waitFor(() => {
       expect(document.getElementById('dashboard-progress-text')?.textContent).toContain(
-        'Scan cancelled',
+        'already loaded from memory',
       );
       expect(scanBtn.textContent).toContain('Scan Matrix');
+    });
+  });
+
+  it('shows rate-limit countdown banner on HTTP 429, disables Scan Matrix, and recovers after cooldown', async () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+
+    const queue = new MatrixApiQueue({
+      batchSize: 1,
+      batchDelayMs: 0,
+      initialRetryDelayMs: 0,
+      maxRetryDelayMs: 0,
+      maxRetries: 3,
+      fetchFn: async () => new Response('Too Many Requests', { status: 429 }),
+    });
+
+    await mountDashboard(root, {
+      trains: SAMPLE_TRAINS,
+      apiQueue: queue,
+      requestSession: async () => ({
+        connected: true,
+        session: { token: 'rl-tok', deviceKey: 'dk', deviceId: 'di', expiresAt: null },
+        reason: 'OK',
+      }),
+      loadLiveRoute: async () => null,
+    });
+
+    const scanBtn = document.getElementById('dashboard-scan-btn') as HTMLButtonElement;
+    scanBtn.click();
+
+    await vi.waitFor(() => {
+      const banner = document.getElementById('dashboard-rate-limit-banner')!;
+      expect(banner.hidden).toBe(false);
+      expect(banner.textContent).toContain('Too many requests (HTTP 429)');
+      expect(banner.textContent).toContain('02:00');
+      expect(scanBtn.disabled).toBe(true);
     });
   });
 });

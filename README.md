@@ -46,7 +46,10 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
   - Built once via `DocumentFragment` and updated incrementally in `O(1)` per route cell via `data-pair` attributes without full-table re-renders.
   - Clean Light & Dark MD3 themes (`#10B981` emerald primary, `#0B0F19` deep dark surface) persisted locally.
 - **Smart Multi-Class 60s Cache & Polite Rate-Limited Queue**:
-  - Uses sequential pacing (`1` request at a time, `1200 ms` delay) to avoid Shohoz HTTP `429` rate limits.
+  - Uses sequential pacing (`1` request at a time, `1100 ms` delay) to avoid Shohoz HTTP `429` rate limits.
+  - **2× HTTP `429` Auto-Stop Guard**: Immediately halts scanning after 2 rate-limit responses and displays a live countdown timer (`Retry-After + 10s` safety buffer, or `02:00` default) until ready to retry.
+  - **Incremental Sub-Route Scanning**: Changing `From` / `To` on the same train and date keeps already-loaded route data in memory and fetches only missing pairs.
+  - **Live Seat Class Totals**: Displays total available seats on class filter pills (e.g., `S_CHAIR (42)`) as scan data arrives (never shows `(0)` before scanning).
   - Caches multi-class `seat_types` responses in memory for `60 s`, allowing instant `O(1)` toggling across available seat classes with zero redundant network traffic.
   - Exponential backoff (`maxRetries: 3`, starting at `2500 ms`) on HTTP `429`/`5xx` and transient timeouts, plus instant `AbortController` cancellation.
 - **Graceful Mid-Scan `401`/`403` Recovery**: Automatically pauses remaining batches if a railway session expires mid-scan and displays an inline re-login banner with a one-click `Retry` action.

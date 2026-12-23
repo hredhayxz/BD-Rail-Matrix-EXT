@@ -50,7 +50,7 @@ export const API_QUEUE_CONFIG = Object.freeze({
   searchTripsPath: '/v1.0/web/bookings/search-trips-v2',
   trainRoutesPath: '/v1.0/web/train-routes',
   batchSize: 1,
-  batchDelayMs: 1_200,
+  batchDelayMs: 1_100,
   cacheTtlMs: 60_000,
   requestTimeoutMs: 12_000,
   maxRetries: 3,
@@ -58,6 +58,9 @@ export const API_QUEUE_CONFIG = Object.freeze({
   maxRetryDelayMs: 10_000,
   lowSeatThreshold: 10,
   maxAdvanceDays: 10,
+  rateLimitMaxHits: 2,
+  rateLimitDefaultCooldownSec: 120,
+  rateLimitBufferSec: 10,
 });
 
 const MONTH_ABBREVIATIONS = [
