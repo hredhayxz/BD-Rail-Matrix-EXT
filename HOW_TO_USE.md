@@ -14,16 +14,35 @@
 
 ### Installation
 
-1. Open [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases) and download the archive for your browser:
+1. Open [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases) and download the **built** archive for your browser (**do NOT download `Source code (zip)`**):
    - **Chrome / Edge / Brave (Chromium)**: `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip`
    - **Firefox**: `bd-rail-matrix-firefox-v0.0.1.zip`
-2. **Chrome / Edge / Brave**:
+2. **Chrome / Edge / Brave** (click the copy icon on the code block):
    - Extract the downloaded zip file.
-   - Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
-   - Click **Load unpacked** and select the extracted folder.
+   - Open your extensions page and enable **Developer mode**:
+
+```text
+chrome://extensions
+```
+
+```text
+edge://extensions
+```
+
+```text
+brave://extensions
+```
+
+- Click **Load unpacked** and select the extracted folder.
+
 3. **Firefox**:
-   - Open `about:debugging#/runtime/this-firefox`.
-   - Click **Load Temporary Add-on...** and select `bd-rail-matrix-firefox-v0.0.1.zip` (or `dist-firefox/manifest.json`).
+   - Open the temporary add-on page:
+
+```text
+about:debugging#/runtime/this-firefox
+```
+
+- Click **Load Temporary Add-on...** and select `bd-rail-matrix-firefox-v0.0.1.zip` (or `dist-firefox/manifest.json`).
 
 ### Usage
 
