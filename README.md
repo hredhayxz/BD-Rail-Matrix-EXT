@@ -162,6 +162,8 @@ See the complete icon-free bilingual guide in **[HOW_TO_USE.md](./HOW_TO_USE.md)
 
 ## 5. Quality Verification & CI/CD
 
+Verified on `v0.0.1` (`14/14` test suites, `57/57` tests passing, core JS `19.28 KB` gzipped). See **[RELEASE_NOTES.md](./RELEASE_NOTES.md)** for full release details.
+
 Every Pull Request enforces zero-error execution across static analysis, coverage thresholds, and production bundling:
 
 ```bash
