@@ -9,6 +9,18 @@
 
 Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension for **Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi, Arc (Chromium)** and **Mozilla Firefox** for inspecting live Bangladesh Railway `Origin × Destination` seat availability matrices locally using your own active browser session.
 
+> **Disclaimer:** This is an **unofficial, open-source informational tool** not affiliated with, endorsed by, or connected to **Bangladesh Railway** or **Shohoz-Synesis-Vincen JV**. It is strictly read-only—always book tickets directly on [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/).
+
+---
+
+## Light & Dark Theme Preview
+
+|                            Light Theme                            |                           Dark Theme                            |
+| :---------------------------------------------------------------: | :-------------------------------------------------------------: |
+| ![BD Rail Matrix Light Theme](./docs/screenshots/light-theme.png) | ![BD Rail Matrix Dark Theme](./docs/screenshots/dark-theme.png) |
+
+_Add your dashboard screenshots at `docs/screenshots/light-theme.png` and `docs/screenshots/dark-theme.png` to display live previews._
+
 ---
 
 ## 1. Privacy, Security & Legal Safety Guarantees
@@ -17,6 +29,7 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 - **Zero Credential Collection**: Never prompts for, reads, or stores passwords, phone numbers, NIDs, or payment details. Active session headers (`token`, `x-device-key`, `x-device-id`) are read strictly on demand from `https://eticket.railway.gov.bd` and sent solely to the official `https://railspaapi.shohoz.com` endpoint.
 - **Read-Only & Informational**: Contains **no** auto-booking, ticket-holding, seat-locking, or checkout automation. Always purchase tickets directly on the official Bangladesh Railway portal: **[https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/)**.
 - **Zero Runtime Supply-Chain Surface**: Built with **0 runtime npm dependencies** (pure Vanilla TypeScript + Tailwind CSS static utilities), strict Manifest V3 CSP (`script-src 'self'; object-src 'self'`), pure DOM text rendering (`textContent`), and OWASP CSV formula-injection neutralization.
+- **Chrome Web Store Listing Draft**: See **[STORE_LISTING.md](./STORE_LISTING.md)** for ready-to-paste store metadata.
 - **Full Privacy Policy**: See **[PRIVACY.md](./PRIVACY.md)** for the Chrome Web Store-ready privacy policy and permission justifications.
 
 ---
@@ -111,7 +124,17 @@ flowchart LR
 3. Click **Load Temporary Add-on…** and select `bd-rail-matrix-firefox-v0.0.1.zip` (or the `manifest.json` inside `dist-firefox/`).
 4. Sign in to [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/) and open **BD Rail Matrix** from the toolbar.
 
-### Option C — Build Locally from Source
+### Option C — Mobile Usage (Android via Kiwi Browser / Lemur Browser)
+
+Desktop Chrome on Android does not support extensions, so use **Kiwi Browser** or **Lemur Browser** (both support Manifest V3 `.zip` extensions):
+
+1. Download `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip` on your Android phone from [GitHub Releases](https://github.com/hredhayxz/BD-Rail-Matrix-EXT/releases).
+2. Open **Kiwi Browser** (or **Lemur Browser**) → go to the **Extensions** menu (`chrome://extensions`).
+3. Toggle **Developer mode** ON.
+4. Tap **+(from .zip/.crx/.user.js)** and select the downloaded `bd-rail-matrix-chrome-edge-brave-v0.0.1.zip` file.
+5. Sign in to [https://eticket.railway.gov.bd/](https://eticket.railway.gov.bd/) in a tab, open the browser menu, tap **BD Rail Matrix**, and launch **Open Matrix Dashboard**.
+
+### Option D — Build Locally from Source
 
 ```bash
 git clone https://github.com/hredhayxz/BD-Rail-Matrix-EXT.git
