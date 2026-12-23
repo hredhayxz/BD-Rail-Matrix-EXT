@@ -15,6 +15,7 @@ import {
 import { createDatePicker } from './ui/datePicker';
 import { createEl } from './ui/dom';
 import { type MatrixTableController, renderMatrixGrid } from './ui/renderMatrix';
+import { createSearchableSelect } from './ui/searchableSelect';
 import { renderSplitTicketModal } from './ui/splitTicketModal';
 import { MatrixApiQueue } from './utils/apiQueue';
 import {
@@ -334,10 +335,46 @@ export async function mountDashboard(
     return field;
   };
 
+  const trainSearchable = createSearchableSelect({
+    doc,
+    select: trainSelect,
+    placeholder: 'Select train',
+    searchPlaceholder: 'Search train name or number...',
+    onSearch: () => {
+      if (trainSearchInput.value) {
+        trainSearchInput.value = '';
+        populateTrainOptions('');
+      }
+    },
+    onSelect: () => {
+      trainSelect.dispatchEvent(new Event('change'));
+    },
+  });
+
+  const fromSearchable = createSearchableSelect({
+    doc,
+    select: fromSelect,
+    placeholder: 'Select origin',
+    searchPlaceholder: 'Search origin station...',
+    onSelect: () => {
+      fromSelect.dispatchEvent(new Event('change'));
+    },
+  });
+
+  const toSearchable = createSearchableSelect({
+    doc,
+    select: toSelect,
+    placeholder: 'Select destination',
+    searchPlaceholder: 'Search destination station...',
+    onSelect: () => {
+      toSelect.dispatchEvent(new Event('change'));
+    },
+  });
+
   leftInputs.append(
-    wrapControl('Select Train', trainSelect),
-    wrapControl('Select Origin', fromSelect),
-    wrapControl('Select Destination', toSelect),
+    wrapControl('Select Train', trainSearchable.root),
+    wrapControl('Select Origin', fromSearchable.root),
+    wrapControl('Select Destination', toSearchable.root),
     wrapControl('Journey Date', dateWrap),
     wrapControl('Seat Class', classPillsGroup),
   );
@@ -517,6 +554,7 @@ export async function mountDashboard(
 
     selectedTrain = list.find((t) => t.id === selectedTrain.id) ?? list[0]!;
     trainSelect.value = selectedTrain.id;
+    trainSearchable.syncFromSelect();
   };
 
   const getActiveStations = (): string[] => {
@@ -549,6 +587,8 @@ export async function mountDashboard(
 
     fromSelect.value = stations[0] ?? '';
     toSelect.value = stations[stations.length - 1] ?? '';
+    fromSearchable.syncFromSelect();
+    toSearchable.syncFromSelect();
   };
 
   const syncToOptionsForFrom = () => {
@@ -566,6 +606,7 @@ export async function mountDashboard(
 
     const stillValid = stations.indexOf(prevTo) > fromIdx;
     toSelect.value = stillValid ? prevTo : (stations[stations.length - 1] ?? '');
+    toSearchable.syncFromSelect();
   };
 
   let liveStationTimes: Record<string, { arrivalTime?: string; departureTime?: string }> = {};
@@ -875,6 +916,7 @@ export async function mountDashboard(
   statusBadge.addEventListener('click', () => void refreshSessionState());
 
   trainSearchInput.addEventListener('input', () => {
+    trainSearchable.clearSearch();
     const prevId = selectedTrain.id;
     populateTrainOptions(trainSearchInput.value);
     if (selectedTrain.id !== prevId) {
