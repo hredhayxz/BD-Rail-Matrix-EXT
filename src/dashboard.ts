@@ -827,12 +827,28 @@ export async function mountDashboard(
 
     authBanner.hidden = true;
     const allPairs = generateForwardRoutePairs(getActiveStations());
-    const pairs = allPairs
-      .filter((p) => {
-        const existing = currentResults.get(p.key);
-        return !existing || Boolean(existing.error);
-      })
-      .sort((a, b) => b.destinationIndex - b.originIndex - (a.destinationIndex - a.originIndex));
+    const pendingPairs = allPairs.filter((p) => {
+      const existing = currentResults.get(p.key);
+      return !existing || Boolean(existing.error);
+    });
+    // Put the longest/direct route first, then keep all remaining pairs in station order
+    let longestIdx = -1;
+    let maxSpan = -1;
+    for (let i = 0; i < pendingPairs.length; i += 1) {
+      const span = pendingPairs[i]!.destinationIndex - pendingPairs[i]!.originIndex;
+      if (span > maxSpan) {
+        maxSpan = span;
+        longestIdx = i;
+      }
+    }
+    const pairs =
+      longestIdx > 0
+        ? [
+            pendingPairs[longestIdx]!,
+            ...pendingPairs.slice(0, longestIdx),
+            ...pendingPairs.slice(longestIdx + 1),
+          ]
+        : pendingPairs;
     if (pairs.length === 0) {
       setProgressText(`All ${allPairs.length} routes already loaded from memory • 100%`, 100);
       return;
