@@ -295,14 +295,58 @@ describe('MatrixApiQueue: Concurrency Cap, 60s Cache, Exponential Backoff & 401/
       session: VALID_SESSION,
     });
 
-    expect(outcome.status).toBe('completed');
-    expect(outcome.results.get('Dhaka__Bhanga')?.byClass.S_CHAIR?.seats).toBe(19);
-    expect(outcome.results.get('Dhaka__Faridpur')?.error).toBe('HTTP 503');
-    expect(outcome.results.get('Dhaka__Rajbari')?.error).toBe('HTTP 400');
-    expect(outcome.results.get('Bhanga__Faridpur')?.error).toBe('Malformed JSON response');
-    expect(callCounts.get('Bhanga->Faridpur')).toBe(1);
-    expect(outcome.results.get('Bhanga__Rajbari')?.error).toBe('Request timed out');
-    expect(outcome.results.get('Faridpur__Rajbari')?.byClass.S_CHAIR?.seats).toBe(12);
+    expect(outcome.status).toBe('rate_limited');
+    expect(outcome.cooldownSeconds).toBe(11);
+  });
+
+  it('aborts remaining requests after 2 HTTP 429 hits and reports Retry-After + 10s or 120s default', async () => {
+    const pairs = generateForwardRoutePairs(['Dhaka', 'Bhanga', 'Faridpur']);
+    const onRateLimit = vi.fn();
+
+    const queueDefault = new MatrixApiQueue({
+      batchSize: 1,
+      batchDelayMs: 0,
+      initialRetryDelayMs: 0,
+      maxRetries: 3,
+      fetchFn: async () => new Response('Too Many Requests', { status: 429 }),
+    });
+
+    const outcomeDefault = await queueDefault.scanMatrix({
+      trainNumber: '726',
+      dateOfJourney: '2026-12-25',
+      seatClass: 'S_CHAIR',
+      pairs,
+      session: VALID_SESSION,
+      onRateLimit,
+    });
+
+    expect(outcomeDefault.status).toBe('rate_limited');
+    expect(outcomeDefault.cooldownSeconds).toBe(120);
+    expect(onRateLimit).toHaveBeenCalledWith(120);
+
+    const queueHeader = new MatrixApiQueue({
+      batchSize: 1,
+      batchDelayMs: 0,
+      initialRetryDelayMs: 0,
+      maxRetryDelayMs: 0,
+      maxRetries: 3,
+      fetchFn: async () =>
+        new Response('Too Many Requests', {
+          status: 429,
+          headers: { 'Retry-After': '60' },
+        }),
+    });
+
+    const outcomeHeader = await queueHeader.scanMatrix({
+      trainNumber: '726',
+      dateOfJourney: '2026-12-25',
+      seatClass: 'S_CHAIR',
+      pairs,
+      session: VALID_SESSION,
+    });
+
+    expect(outcomeHeader.status).toBe('rate_limited');
+    expect(outcomeHeader.cooldownSeconds).toBe(70);
   });
 
   it('halts immediately on HTTP 401/403 mid-scan and invokes onAuthExpired without running remaining batches', async () => {

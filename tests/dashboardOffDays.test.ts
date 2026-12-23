@@ -63,6 +63,19 @@ describe('Dashboard: dynamic off-day handling from live train-routes API', () =>
     expect(offDayBtn?.disabled).toBe(true);
     expect(runDayBtn?.disabled).toBe(false);
 
+    // Click Next month -> popover stays open and wraps cleanly into January 2027
+    const nextMonthBtn = document.querySelector<HTMLButtonElement>(
+      '#dashboard-date-popover button[aria-label="Next month"]',
+    );
+    nextMonthBtn?.click();
+    const popoverEl = document.getElementById('dashboard-date-popover')!;
+    expect(popoverEl.hidden).toBe(false);
+    expect(popoverEl.textContent).toContain('January 2027');
+    const jan2Btn = document.querySelector<HTMLButtonElement>(
+      '#dashboard-date-popover button[data-date="2027-01-02"]',
+    );
+    expect(jan2Btn?.disabled).toBe(false);
+
     // 2026-12-23 is a Wednesday (off day) -> reverted with warning & OFF tag shown
     dateInput.value = '2026-12-23';
     dateInput.dispatchEvent(new Event('change'));

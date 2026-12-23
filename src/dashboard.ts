@@ -280,14 +280,28 @@ export async function mountDashboard(
       }
     }
 
+    const seatTotals = new Map<SeatClass, number>();
+    for (const cell of currentResults.values()) {
+      for (const [cls, info] of Object.entries(cell.byClass) as Array<
+        [SeatClass, { availableSeats?: number }]
+      >) {
+        const seats = info?.availableSeats ?? 0;
+        if (seats > 0) {
+          seatTotals.set(cls, (seatTotals.get(cls) ?? 0) + seats);
+        }
+      }
+    }
+
     for (const cls of SEAT_CLASSES) {
       const btn = classButtons.get(cls);
       if (!btn) continue;
       btn.hidden = restrictToDetected && !detectedClasses.has(cls);
       const active = cls === selectedClass;
+      const total = seatTotals.get(cls) ?? 0;
+      const label = total > 0 ? `${cls} (${total})` : cls;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active ? 'rm-pill-active' : 'rm-pill-inactive';
-      btn.textContent = active ? `✓ ${cls}` : cls;
+      btn.textContent = active ? `✓ ${label}` : label;
     }
   };
 
@@ -406,13 +420,27 @@ export async function mountDashboard(
   authActions.append(authLoginBtn, authRetryBtn);
   authBanner.append(authMessage, authActions);
 
+  // Rate-Limit (HTTP 429) Cooldown Banner
+  const rateLimitBanner = createEl(
+    doc,
+    'section',
+    'rounded-2xl border border-rose-500/40 bg-rose-500/10 dark:bg-rose-500/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs',
+  );
+  rateLimitBanner.id = 'dashboard-rate-limit-banner';
+  rateLimitBanner.hidden = true;
+  rateLimitBanner.setAttribute('role', 'alert');
+
+  const rateLimitMessage = createEl(doc, 'p', 'font-medium text-rose-800 dark:text-rose-200');
+  rateLimitMessage.id = 'dashboard-rate-limit-message';
+  rateLimitBanner.appendChild(rateLimitMessage);
+
   const matrixCard = createEl(doc, 'section', 'rm-card p-4 sm:p-5');
   matrixCard.id = 'dashboard-matrix-card';
 
   const modalHost = createEl(doc, 'div');
   modalHost.id = 'dashboard-modal-host';
 
-  main.append(controlsCard, authBanner, matrixCard);
+  main.append(controlsCard, authBanner, rateLimitBanner, matrixCard);
 
   // Unofficial Read-Only Footer
   const footer = createEl(
@@ -542,9 +570,47 @@ export async function mountDashboard(
 
   let liveStationTimes: Record<string, { arrivalTime?: string; departureTime?: string }> = {};
 
-  const rebuildMatrix = () => {
-    currentResults = new Map();
-    detectedClasses = new Set();
+  let rateLimitTimerId: ReturnType<typeof setInterval> | null = null;
+  let rateLimitRemainingSec = 0;
+
+  const formatCountdown = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  const clearRateLimitCooldown = () => {
+    if (rateLimitTimerId !== null) {
+      clearInterval(rateLimitTimerId);
+      rateLimitTimerId = null;
+    }
+    rateLimitRemainingSec = 0;
+    rateLimitBanner.hidden = true;
+    scanBtn.disabled = false;
+  };
+
+  const startRateLimitCooldown = (cooldownSeconds: number) => {
+    clearRateLimitCooldown();
+    rateLimitRemainingSec = Math.max(1, Math.round(cooldownSeconds));
+    scanBtn.disabled = true;
+    rateLimitBanner.hidden = false;
+    rateLimitMessage.textContent = `Too many requests (HTTP 429). Scanning paused to protect your session — please wait ${formatCountdown(rateLimitRemainingSec)} before trying again.`;
+
+    rateLimitTimerId = setInterval(() => {
+      rateLimitRemainingSec -= 1;
+      if (rateLimitRemainingSec <= 0) {
+        clearRateLimitCooldown();
+        return;
+      }
+      rateLimitMessage.textContent = `Too many requests (HTTP 429). Scanning paused to protect your session — please wait ${formatCountdown(rateLimitRemainingSec)} before trying again.`;
+    }, 1_000);
+  };
+
+  const rebuildMatrix = (resetCache = true) => {
+    if (resetCache) {
+      currentResults = new Map();
+      detectedClasses = new Set();
+    }
     syncClassPillStyles();
     const activeStations = getActiveStations();
     const pairs = generateForwardRoutePairs(activeStations);
@@ -565,6 +631,18 @@ export async function mountDashboard(
         });
       },
     });
+    if (!resetCache && currentResults.size > 0) {
+      matrixController.applyResultsMap(currentResults, selectedClass);
+      const cachedCount = pairs.filter((p) => currentResults.has(p.key)).length;
+      const missingCount = pairs.length - cachedCount;
+      setProgressText(
+        missingCount === 0
+          ? `All ${pairs.length} routes already loaded from memory • 100%`
+          : `${cachedCount}/${pairs.length} routes loaded • Click Scan Matrix to fetch ${missingCount} remaining`,
+        pairs.length === 0 ? 0 : Math.round((cachedCount / pairs.length) * 100),
+      );
+      return;
+    }
     setProgressText(
       `Ready to scan ${pairs.length} routes (${activeStations.length} stations) • Click Scan Matrix`,
       0,
@@ -685,6 +763,9 @@ export async function mountDashboard(
 
   const runMatrixScan = async () => {
     const candidateDate = dateInput.value.trim();
+    if (rateLimitRemainingSec > 0) {
+      return;
+    }
     if (!isValidIsoDate(candidateDate)) {
       setProgressText('Please select a valid journey date (YYYY-MM-DD) before scanning.', 0);
       return;
@@ -704,11 +785,24 @@ export async function mountDashboard(
     }
 
     authBanner.hidden = true;
-    const pairs = generateForwardRoutePairs(getActiveStations());
-    currentResults = new Map();
+    const allPairs = generateForwardRoutePairs(getActiveStations());
+    const pairs = allPairs.filter((p) => {
+      const existing = currentResults.get(p.key);
+      return !existing || Boolean(existing.error);
+    });
+    if (pairs.length === 0) {
+      setProgressText(`All ${allPairs.length} routes already loaded from memory • 100%`, 100);
+      return;
+    }
     isScanning = true;
     syncScanButtonUi();
-    matrixController?.markAllPendingLoading();
+    for (const pair of pairs) {
+      const cell = matrixController?.getCellElement(pair.key);
+      if (cell) {
+        cell.className = 'rm-cell rm-tier-loading';
+        cell.textContent = '…';
+      }
+    }
     setProgressText(`Scanning 0/${pairs.length} routes complete • 0%`, 0);
 
     try {
@@ -737,10 +831,19 @@ export async function mountDashboard(
           authMessage.textContent = `Session expired (HTTP ${httpStatus}) mid-scan. Log in again on eticket.railway.gov.bd and click Retry.`;
           authBanner.hidden = false;
         },
+        onRateLimit: (cooldownSeconds) => {
+          startRateLimitCooldown(cooldownSeconds);
+        },
       });
 
       const pct = outcome.total === 0 ? 0 : Math.round((outcome.completed / outcome.total) * 100);
-      if (outcome.status === 'cancelled') {
+      if (outcome.status === 'rate_limited') {
+        setProgressText(
+          `Scan stopped due to rate limit (HTTP 429) at ${outcome.completed}/${outcome.total} routes • ${pct}%`,
+          pct,
+        );
+        matrixController?.applyResultsMap(currentResults, selectedClass);
+      } else if (outcome.status === 'cancelled') {
         setProgressText(
           `Scan cancelled at ${outcome.completed}/${outcome.total} routes • ${pct}%`,
           pct,
@@ -807,7 +910,7 @@ export async function mountDashboard(
       syncScanButtonUi();
     }
     syncToOptionsForFrom();
-    rebuildMatrix();
+    rebuildMatrix(false);
   });
 
   toSelect.addEventListener('change', () => {
@@ -816,7 +919,7 @@ export async function mountDashboard(
       isScanning = false;
       syncScanButtonUi();
     }
-    rebuildMatrix();
+    rebuildMatrix(false);
   });
 
   dateInput.addEventListener('change', () => {

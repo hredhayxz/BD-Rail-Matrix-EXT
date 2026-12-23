@@ -14,11 +14,12 @@ export interface QueueProgressSnapshot {
   cachedHits: number;
 }
 
-export type ScanOutcomeStatus = 'completed' | 'cancelled' | 'auth_expired';
+export type ScanOutcomeStatus = 'completed' | 'cancelled' | 'auth_expired' | 'rate_limited';
 
 export interface ScanMatrixOutcome {
   status: ScanOutcomeStatus;
   httpStatus?: 401 | 403;
+  cooldownSeconds?: number;
   completed: number;
   total: number;
   cachedHits: number;
@@ -48,6 +49,7 @@ export interface ScanMatrixRequest {
   onCellUpdate?: (result: RouteCellResult, pair: RoutePair) => void;
   onProgress?: (progress: QueueProgressSnapshot) => void;
   onAuthExpired?: (httpStatus: 401 | 403) => void;
+  onRateLimit?: (cooldownSeconds: number) => void;
 }
 
 interface CacheRecord {
@@ -65,6 +67,26 @@ class AuthExpiredHttpError extends Error {
     this.name = 'AuthExpiredHttpError';
     this.httpStatus = httpStatus;
   }
+}
+
+class RateLimitExceededError extends Error {
+  public readonly cooldownSeconds: number;
+
+  constructor(cooldownSeconds: number) {
+    super(`Rate limit exceeded; cooldown ${cooldownSeconds}s`);
+    this.name = 'RateLimitExceededError';
+    this.cooldownSeconds = cooldownSeconds;
+  }
+}
+
+function computeRateLimitCooldownSeconds(retryAfterHeader: string | null): number {
+  if (retryAfterHeader) {
+    const parsed = Number(retryAfterHeader.trim());
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.ceil(parsed) + API_QUEUE_CONFIG.rateLimitBufferSec;
+    }
+  }
+  return API_QUEUE_CONFIG.rateLimitDefaultCooldownSec;
 }
 
 function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
@@ -263,6 +285,7 @@ export class MatrixApiQueue {
     seatClass: SeatClass,
     headers: Record<string, string>,
     scanSignal: AbortSignal,
+    onRateLimitHit?: (retryAfterHeader: string | null) => void,
   ): Promise<RouteCellResult> {
     const url = buildSearchTripsUrl({
       origin: pair.origin,
@@ -303,6 +326,9 @@ export class MatrixApiQueue {
 
         if (isRetryableStatus(response.status)) {
           lastErrorMessage = `HTTP ${response.status}`;
+          if (response.status === 429) {
+            onRateLimitHit?.(response.headers?.get?.('Retry-After') ?? null);
+          }
           if (attempt < this.maxRetries) {
             const delayMs = this.computeRetryDelayMs(
               attempt,
@@ -360,7 +386,7 @@ export class MatrixApiQueue {
 
         return parsed;
       } catch (err) {
-        if (err instanceof AuthExpiredHttpError) {
+        if (err instanceof AuthExpiredHttpError || err instanceof RateLimitExceededError) {
           throw err;
         }
         if (scanSignal.aborted && !timedOut) {
@@ -439,6 +465,14 @@ export class MatrixApiQueue {
     const results = new Map<string, RouteCellResult>();
     let completed = 0;
     let cachedHits = 0;
+    let rateLimitHits = 0;
+
+    const handleRateLimitHit = (retryAfterHeader: string | null) => {
+      rateLimitHits += 1;
+      if (rateLimitHits >= API_QUEUE_CONFIG.rateLimitMaxHits) {
+        throw new RateLimitExceededError(computeRateLimitCooldownSeconds(retryAfterHeader));
+      }
+    };
 
     const reportProgress = () => {
       const percentage = total === 0 ? 100 : Math.round((completed / total) * 100);
@@ -521,6 +555,7 @@ export class MatrixApiQueue {
                 request.seatClass,
                 headers,
                 internalController.signal,
+                handleRateLimitHit,
               );
               results.set(pair.key, cell);
               completed += 1;
@@ -535,6 +570,19 @@ export class MatrixApiQueue {
             return {
               status: 'auth_expired',
               httpStatus: err.httpStatus,
+              completed,
+              total,
+              cachedHits,
+              results,
+            };
+          }
+
+          if (err instanceof RateLimitExceededError) {
+            internalController.abort();
+            request.onRateLimit?.(err.cooldownSeconds);
+            return {
+              status: 'rate_limited',
+              cooldownSeconds: err.cooldownSeconds,
               completed,
               total,
               cachedHits,
