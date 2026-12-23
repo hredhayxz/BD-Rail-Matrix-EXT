@@ -239,6 +239,11 @@ export async function mountDashboard(
     doc,
     initialDate: selectedDate,
     onSelect: (iso) => {
+      if (isScanning) {
+        deps.apiQueue.cancelActiveScan();
+        isScanning = false;
+        syncScanButtonUi();
+      }
       selectedDate = iso;
       syncRunningDaysStrip();
       void syncLiveTrainRoute();
@@ -301,7 +306,27 @@ export async function mountDashboard(
     classPillsGroup.appendChild(pill);
   }
   syncClassPillStyles();
-  leftInputs.append(trainSelect, fromSelect, toSelect, dateWrap, classPillsGroup);
+  const wrapControl = (labelText: string, control: HTMLElement): HTMLElement => {
+    const field = createEl(doc, 'div', 'flex flex-col gap-1');
+    field.append(
+      createEl(
+        doc,
+        'label',
+        'text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400',
+        labelText,
+      ),
+      control,
+    );
+    return field;
+  };
+
+  leftInputs.append(
+    wrapControl('Select Train', trainSelect),
+    wrapControl('Select Origin', fromSelect),
+    wrapControl('Select Destination', toSelect),
+    wrapControl('Journey Date', dateWrap),
+    wrapControl('Seat Class', classPillsGroup),
+  );
 
   const rightButtons = createEl(doc, 'div', 'flex flex-wrap items-center gap-2');
   const exportCsvBtn = createEl(doc, 'button', 'rm-btn-secondary', '⇩ Export CSV');
@@ -748,6 +773,11 @@ export async function mountDashboard(
     const prevId = selectedTrain.id;
     populateTrainOptions(trainSearchInput.value);
     if (selectedTrain.id !== prevId) {
+      if (isScanning) {
+        deps.apiQueue.cancelActiveScan();
+        isScanning = false;
+        syncScanButtonUi();
+      }
       writePref(UI_STORAGE_KEYS.selectedTrainId, selectedTrain.id);
       populateStationRangeOptions();
       rebuildMatrix();
@@ -755,7 +785,11 @@ export async function mountDashboard(
   });
 
   trainSelect.addEventListener('change', () => {
-    if (isScanning) deps.apiQueue.cancelActiveScan();
+    if (isScanning) {
+      deps.apiQueue.cancelActiveScan();
+      isScanning = false;
+      syncScanButtonUi();
+    }
     const picked = getTrainByIdOrNumber(trainSelect.value, catalog);
     if (picked) {
       selectedTrain = picked;
@@ -767,13 +801,21 @@ export async function mountDashboard(
   });
 
   fromSelect.addEventListener('change', () => {
-    if (isScanning) deps.apiQueue.cancelActiveScan();
+    if (isScanning) {
+      deps.apiQueue.cancelActiveScan();
+      isScanning = false;
+      syncScanButtonUi();
+    }
     syncToOptionsForFrom();
     rebuildMatrix();
   });
 
   toSelect.addEventListener('change', () => {
-    if (isScanning) deps.apiQueue.cancelActiveScan();
+    if (isScanning) {
+      deps.apiQueue.cancelActiveScan();
+      isScanning = false;
+      syncScanButtonUi();
+    }
     rebuildMatrix();
   });
 
