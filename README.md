@@ -17,9 +17,7 @@ Ultra-lightweight, zero-framework, open-source **Manifest V3** browser extension
 
 |                            Light Theme                            |                           Dark Theme                            |
 | :---------------------------------------------------------------: | :-------------------------------------------------------------: |
-| ![BD Rail Matrix Light Theme](./docs/screenshots/light-theme.png) | ![BD Rail Matrix Dark Theme](./docs/screenshots/dark-theme.png) |
-
-_Add your dashboard screenshots at `docs/screenshots/light-theme.png` and `docs/screenshots/dark-theme.png` to display live previews._
+| ![BD Rail Matrix Light Theme](./docs/screenshots/light-theme.jpg) | ![BD Rail Matrix Dark Theme](./docs/screenshots/dark-theme.jpg) |
 
 ---
 
