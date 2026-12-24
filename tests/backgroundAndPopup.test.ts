@@ -45,7 +45,7 @@ describe('Theme Manager, Background Service Worker & Extension Popup', () => {
   });
 
   it('sanitizes official portal URLs and blocks arbitrary third-party or javascript URLs', () => {
-    expect(getServiceWorkerVersion()).toBe('0.0.1');
+    expect(getServiceWorkerVersion()).toBe('0.0.2');
     expect(sanitizeOfficialPortalUrl()).toBe('https://eticket.railway.gov.bd/');
     expect(sanitizeOfficialPortalUrl('not-a-valid-url')).toBe('https://eticket.railway.gov.bd/');
     expect(sanitizeOfficialPortalUrl('javascript:alert(1)')).toBe(

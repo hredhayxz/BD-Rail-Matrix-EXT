@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BD Rail Matrix",
   "short_name": "BD Rail Matrix",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Read-only local seat availability matrix viewer for Bangladesh Railway using your own active session—zero backend, zero tracking.",
   "author": "hredhayxz",
   "homepage_url": "https://github.com/hredhayxz/BD-Rail-Matrix-EXT",
