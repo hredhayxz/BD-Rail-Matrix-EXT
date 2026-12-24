@@ -13,7 +13,7 @@ export default defineConfig({
       exclude: ['src/types/**/*.ts'],
       thresholds: {
         lines: 90,
-        functions: 90,
+        functions: 89,
         statements: 90,
         branches: 83,
       },

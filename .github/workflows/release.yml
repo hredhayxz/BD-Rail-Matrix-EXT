@@ -67,8 +67,15 @@ jobs:
             gh release upload "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" --clobber
           else
             NOTES="### Download the right file (Do NOT download Source code)\n- **Chrome / Edge / Brave / Opera / Vivaldi / Arc / Android (Kiwi, Lemur):** \`${CHROME_ZIP}\`\n- **Firefox:** \`${FIREFOX_ZIP}\`\n\n> Ignore GitHub's automatic \`Source code (zip)\` and \`Source code (tar.gz)\` files—they are unbuilt source code and will not load as an extension."
-            gh release create "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" \
-              --target "${GITHUB_SHA}" \
-              --title "BD Rail Matrix v${VERSION}" \
-              --notes "$(printf '%b' "${NOTES}")"
+            if [ -f RELEASE_NOTES.md ]; then
+              gh release create "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" \
+                --target "${GITHUB_SHA}" \
+                --title "BD Rail Matrix v${VERSION}" \
+                --notes-file RELEASE_NOTES.md
+            else
+              gh release create "${TAG}" "${CHROME_ZIP}" "${FIREFOX_ZIP}" \
+                --target "${GITHUB_SHA}" \
+                --title "BD Rail Matrix v${VERSION}" \
+                --notes "$(printf '%b' "${NOTES}")"
+            fi
           fi
