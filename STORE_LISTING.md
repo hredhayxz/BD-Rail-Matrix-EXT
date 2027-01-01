@@ -26,7 +26,7 @@ Unofficial BD Rail Matrix helps Bangladesh Railway passengers view live `Origin 
 - **Color-Coded Seat Matrix**: Instantly see Available (`10+` seats, green), Low (`1–9` seats, amber), and Sold Out (`0` seats, red) combinations with live fares.
 - **Departure & Arrival Times**: Displays station departure (`Dep`) and arrival (`Arr`) times right inside the sticky matrix headers with zero extra API calls.
 - **2-Leg Split-Ticket Suggestions**: Click any route cell to inspect split-ticket combinations (`Origin → Via → Destination`) when direct tickets are sold out, complete with direct official booking links.
-- **Dynamic OFF-Day & 10-Day Window Protection**: Automatically detects weekly off-days from the live API and enforces the 10-day advance booking window.
+- **Dynamic OFF-Day & 7-Day Window Protection**: Automatically detects weekly off-days from the live API and enforces the 7-day advance booking window.
 - **Sub-Route Filtering**: Narrow down scanning to your exact `From` and `To` stations to minimize API requests.
 - **Export CSV & Copy Matrix**: Save Excel-ready UTF-8 CSV reports or copy tab-separated tables to your clipboard.
 - **Light & Dark Themes**: Clean Material Design 3 interface with persistent theme toggle.
