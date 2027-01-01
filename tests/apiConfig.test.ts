@@ -21,6 +21,7 @@ describe('API Configuration, URL Builders & Date Validation', () => {
     expect(API_QUEUE_CONFIG.cacheTtlMs).toBe(60_000);
     expect(API_QUEUE_CONFIG.maxRetries).toBe(3);
     expect(API_QUEUE_CONFIG.lowSeatThreshold).toBe(10);
+    expect(API_QUEUE_CONFIG.maxAdvanceDays).toBe(7);
     expect(OFFICIAL_PORTAL_CONFIG.homeUrl).toBe('https://eticket.railway.gov.bd/');
     expect(OFFICIAL_PORTAL_CONFIG.repoSlug).toBe('BD-Rail-Matrix-EXT');
     expect(OFFICIAL_PORTAL_CONFIG.developerGithubUrl).toBe('https://github.com/hredhayxz');
